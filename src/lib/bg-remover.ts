@@ -5,6 +5,14 @@ import type {
   ModelQuality,
   OutputFormat,
 } from "@/types/studio";
+import {
+  configureOnnxLogging,
+  getPreferredComputeDevice,
+  isLikelyMobileDevice,
+} from "@/lib/onnx-shared";
+import { getImageDimensions } from "@/lib/media-utils";
+
+export { getImageDimensions, getPreferredComputeDevice, isLikelyMobileDevice };
 
 export interface SegmentationOptions {
   model: ModelQuality;
@@ -18,28 +26,8 @@ const MAX_DESKTOP_DIMENSION = 2048;
 // WeakMap automatically frees cached format blobs when a cutoutBlob is garbage collected
 const compositeCache = new WeakMap<Blob, Map<string, Blob>>();
 
-export function isLikelyMobileDevice(): boolean {
-  if (typeof window === "undefined" || typeof navigator === "undefined") {
-    return false;
-  }
-  const coarsePointer =
-    window.matchMedia?.("(pointer: coarse)").matches ?? false;
-  const mobileUa = /Android|iPhone|iPad|iPod|Mobile/i.test(
-    navigator.userAgent
-  );
-  return coarsePointer || mobileUa;
-}
-
 export function getDefaultModelQuality(): ModelQuality {
   return isLikelyMobileDevice() ? "isnet_quint8" : "isnet_fp16";
-}
-
-export function getPreferredComputeDevice(): ComputeDevice {
-  // Mobile WebGPU drivers often stall on shader compilation; WASM CPU is faster and more reliable on phones
-  if (isLikelyMobileDevice()) {
-    return "cpu";
-  }
-  return "gpu";
 }
 
 function formatStageLabel(key: string): string {
@@ -50,24 +38,6 @@ function formatStageLabel(key: string): string {
     return "Removing background";
   }
   return "Processing";
-}
-
-export function getImageDimensions(
-  file: Blob
-): Promise<{ width: number; height: number }> {
-  return new Promise((resolve, reject) => {
-    const objectUrl = URL.createObjectURL(file);
-    const img = new Image();
-    img.onload = () => {
-      URL.revokeObjectURL(objectUrl);
-      resolve({ width: img.naturalWidth, height: img.naturalHeight });
-    };
-    img.onerror = () => {
-      URL.revokeObjectURL(objectUrl);
-      reject(new Error("Could not decode image dimensions."));
-    };
-    img.src = objectUrl;
-  });
 }
 
 /**
@@ -221,41 +191,6 @@ function getOrCreateWorker(): Worker | null {
 }
 
 // --- Main-thread fallback (used only if Worker / OffscreenCanvas is unsupported) ---
-let configuredCpuLogging = false;
-let configuredGpuLogging = false;
-
-function setOrtErrorLogLevel(mod: typeof import("onnxruntime-web")) {
-  const env = mod.default?.env ?? mod.env;
-  if (env) {
-    env.logLevel = "error";
-  }
-}
-
-async function configureOnnxLogging(device: ComputeDevice): Promise<void> {
-  if (!configuredCpuLogging) {
-    try {
-      setOrtErrorLogLevel(await import("onnxruntime-web"));
-      configuredCpuLogging = true;
-    } catch {
-      // Ignore if CPU runtime is unavailable
-    }
-  }
-
-  if (
-    !configuredGpuLogging &&
-    device === "gpu" &&
-    typeof navigator !== "undefined" &&
-    "gpu" in navigator
-  ) {
-    try {
-      setOrtErrorLogLevel(await import("onnxruntime-web/webgpu"));
-      configuredGpuLogging = true;
-    } catch {
-      // Ignore if WebGPU runtime is unavailable
-    }
-  }
-}
-
 export async function preloadSegmentationModel(
   model: ModelQuality
 ): Promise<void> {

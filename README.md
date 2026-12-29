@@ -9,7 +9,7 @@
 <p><strong>Enter. Cut. Leave.</strong></p>
 
 <p>
-  A fast, privacy-first batch AI background remover that runs directly in your browser—built with <strong>Next.js</strong> and <strong>on-device neural segmentation</strong> for zero-sleep hosting on <strong>Vercel</strong>.
+  A fast, privacy-first bulk image suite running directly in your browser—built with <strong>Next.js</strong>, <strong>Web Workers</strong>, and <strong>on-device AI</strong> for zero-sleep hosting on <strong>Vercel</strong>.
 </p>
 
 <p>
@@ -29,44 +29,27 @@
 
 ---
 
-## Quick Usage
+## Live Tools (Phase 1)
 
 Use the live app immediately with no sign-up or installation: **[https://clearcut-khaki.vercel.app/](https://clearcut-khaki.vercel.app/)**
 
-1. **Enter** — Drag & drop, browse, or paste (`Ctrl+V` / `Cmd+V`) one photo or a full batch (`JPG`, `PNG`, `WebP`).
-2. **Cut** — Background removal starts automatically in your browser. Swap **Transparent** or **Solid Color** backdrops, switch **PNG / WebP / JPG**, or inspect edges with the **Compare** slider.
-3. **Leave** — Save individual cutouts or click **Download All** for a single `.zip`. Nothing is uploaded to any server.
+| Tool | Route | Capabilities |
+| --- | --- | --- |
+| **Remove background** | `/remove-background` | On-device AI cutouts, instant Transparent / Solid Color swap, PNG / WebP / JPG |
+| **Compress IMAGE** | `/compress` | JPG / WebP quality compression, real PNG palette quantization (`upng-js`), SVG minification (`svgo`) |
+| **Resize IMAGE** | `/resize` | Pixels vs. %, aspect-ratio lock, no-enlarge guard, presets, SVG `viewBox` preservation |
+| **Rotate IMAGE** | `/rotate` | 90° CW/CCW, 180°, Flip H/V, **All / Landscape only / Portrait only** scope |
+| **Watermark IMAGE** | `/watermark` | Text & logo overlays, 9-grid anchors, opacity, rotation, stroke, and tiled mode |
+
+Every processed output joins shared in-memory **Session History**, so you can chain results straight between tools via **"Send To..."** (*Remove BG → Resize → Compress → Watermark → ZIP*) without downloading or re-uploading files.
 
 ---
 
 ## Why ClearCut?
 
 - **Always Awake:** Static-first Next.js App Router architecture—no cold starts, no sleeping servers, and no upload size caps.
-- **100% On-Device Privacy:** Images are processed locally via hardware-accelerated WebGPU (with automatic WASM CPU fallback). Cutouts and **Session History** live strictly in tab memory and clear automatically when you refresh or close the tab.
-- **Zero-Jargon Studio:** Smart defaults handle compute selection automatically while giving power users **Fast**, **Balanced**, and **High Detail** precision presets when needed.
-
----
-
-## Features
-
-- **Automatic Batch Queue:** Processing starts immediately upon adding files, with live per-image progress and stop/resume controls.
-- **Instant Backdrop & Format Compositing:** Switch between **Transparent**, solid presets (**White**, **Black**, **Soft Gray**, **Cobalt**), or a **Custom Hex Color**, and export as **PNG**, **WebP**, or **JPG** without re-running AI inference.
-- **Interactive Split Inspector:** Click any processed card to compare **Original vs. Cutout** using a draggable split divider.
-- **In-Memory Session History:** Click **ClearCut** anytime to return to the main menu while keeping processed cutouts accessible in **History** until the tab is refreshed or closed.
-- **Deduplicated Batch Export:** Download single files or package everything into `clearcut_batch.zip` / `clearcut_history.zip` with collision-safe filenames (`_no_bg.png`, `_no_bg_2.png`, etc.).
-- **Built-In Social Previews:** Custom-rendered Open Graph (`/opengraph-image`) and Twitter (`/twitter-image`) cards plus SVG favicon (`/icon.svg`).
-
----
-
-## Tech Stack
-
-| Layer | Technology |
-| --- | --- |
-| **Framework** | Next.js 16 (App Router, Turbopack), React 19, TypeScript |
-| **Styling & Icons** | Tailwind CSS v4, `lucide-react` |
-| **In-Browser AI** | `@imgly/background-removal` + `onnxruntime-web` (WebGPU / WASM) |
-| **Archive Export** | `jszip` |
-| **Social Cards** | `next/og` (`ImageResponse`) |
+- **100% On-Device Privacy:** Images never leave your browser. Cutouts and **Session History** live strictly in tab memory and clear automatically when you refresh or close the tab.
+- **Non-Blocking Workers:** Heavy AI inference and batch compression/resize/rotate/watermark tasks execute inside Web Workers with automatic main-thread fallbacks.
 
 ---
 
@@ -79,15 +62,13 @@ Use the live app immediately with no sign-up or installation: **[https://clearcu
 ### Run Locally
 
 ```bash
-git clone https://github.com/IamGeniusORG/BACKGROUND-REMOVER.git
-cd BACKGROUND-REMOVER
+git clone https://github.com/IamGeniusORG/ClearCut.git
+cd ClearCut
 npm install
 npm run dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000) in your browser.
-
-> **First-Run Note:** The first time a precision tier runs in a browser, the ONNX model weights and WASM runtime are downloaded once and cached locally by the browser for subsequent runs.
 
 ### Available Scripts
 
@@ -100,48 +81,19 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 
 ---
 
-## Deploying Your Own Instance
+## Documentation
 
-1. Import **`IamGeniusORG/BACKGROUND-REMOVER`** in **[vercel.com/new](https://vercel.com/new)**.
-2. Keep the default **Next.js** framework preset (no environment variables required).
-3. Click **Deploy**, or run `npx vercel --prod` from the project root.
-
----
-
-## Project Structure
-
-```text
-├── next.config.ts                  # COOP & COEP (credentialless) headers for multi-threaded WASM
-├── src/
-│   ├── app/
-│   │   ├── globals.css             # Tailwind v4 setup and transparency checkerboard utility
-│   │   ├── icon.svg                # ClearCut monogram favicon
-│   │   ├── layout.tsx              # Root layout, fonts, and Open Graph / Twitter metadata
-│   │   ├── opengraph-image.tsx     # Static 1200x630 Open Graph social card route
-│   │   ├── page.tsx                # Home entry rendering StudioWorkspace
-│   │   └── twitter-image.tsx       # Static 1200x630 Twitter summary card route
-│   ├── components/
-│   │   ├── ClearCutLogo.tsx        # Minimal monogram squircle badge & wordmark
-│   │   ├── CompareSlider.tsx       # Interactive before/after split comparison modal
-│   │   └── StudioWorkspace.tsx     # Main menu, batch queue, controls, and Session History
-│   ├── lib/
-│   │   ├── bg-remover.ts           # ONNX logging setup, WebGPU/CPU segmentation, canvas compositor
-│   │   ├── og-card.tsx             # Shared 1200x630 social preview card renderer
-│   │   └── zip-export.ts           # Deduplicated ZIP builder and size/duration formatters
-│   └── types/
-│       ├── onnxruntime-web.d.ts    # Module declarations for onnxruntime-web & WebGPU entrypoint
-│       └── studio.ts               # Shared TypeScript interfaces for jobs and settings
-```
+Project tracking docs live under `docs/`:
+- [`docs/architecture.md`](docs/architecture.md) — Modular suite design, `SessionProvider`, and worker boundaries
+- [`docs/phases.md`](docs/phases.md) — Multi-phase rollout checklist (Phases 1–4)
+- [`docs/design.md`](docs/design.md) — ClearCut design tokens and mobile interaction rules
+- [`docs/rules.md`](docs/rules.md) — Engineering and licensing guardrails
+- [`docs/memory.md`](docs/memory.md) — Repo metadata, dependency licenses, and browser caveats
 
 ---
 
-## Architecture Notes
+## Licenses
 
-- **Cross-Origin Isolation:** [next.config.ts](next.config.ts) sets `Cross-Origin-Opener-Policy: same-origin` and `Cross-Origin-Embedder-Policy: credentialless` so `SharedArrayBuffer` accelerates WASM inference while still permitting cross-origin model fetches.
-- **Privacy & Memory:** Uploaded files and output blobs use ephemeral `blob:` URLs revoked automatically when items are removed or the component unmounts. Nothing is persisted to disk or sent to external servers.
-
----
-
-## License
-
-This project uses [`@imgly/background-removal`](https://github.com/imgly/background-removal-js), which is distributed under the **AGPL** license. Review its licensing terms before redistributing or deploying in proprietary commercial offerings.
+- [`@imgly/background-removal`](https://github.com/imgly/background-removal-js) — **AGPL** (review before redistributing in proprietary commercial offerings)
+- `onnxruntime-web`, `upng-js`, `svgo`, `jszip` (dual MIT/GPLv3; MIT selected) — **MIT**
+- `lucide-react` — **ISC**
