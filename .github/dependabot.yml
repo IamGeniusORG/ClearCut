@@ -23,8 +23,12 @@ updates:
       # Review major AI/WASM/copyleft upgrades manually for license & Safari compatibility.
       - dependency-name: "@imgly/background-removal"
         update-types: ["version-update:semver-major"]
+      # @imgly/background-removal@1.7.0 strictly requires peer onnxruntime-web@"1.21.0".
       - dependency-name: "onnxruntime-web"
-        update-types: ["version-update:semver-major"]
+        update-types:
+          - "version-update:semver-major"
+          - "version-update:semver-minor"
+          - "version-update:semver-patch"
       - dependency-name: "heic-decode"
         update-types: ["version-update:semver-major"]
       - dependency-name: "libheif-js"
