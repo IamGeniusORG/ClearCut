@@ -3,15 +3,36 @@
 - **Active repo path:** `C:\Users\IamTeddy\OneDrive\Desktop\IamGenius\AI TOOLS PROJECT`
 - **GitHub remote:** `origin` is configured as `https://github.com/IamGeniusORG/BACKGROUND-REMOVER.git`, which redirects to `https://github.com/IamGeniusORG/ClearCut.git`.
 - **Live Vercel URL:** `https://clearcut-khaki.vercel.app/`
-- **Active feature branch:** `feat/multi-tool-suite` (branched from `main` at `4b87471`)
+- **Active feature branch:** `feat/multi-tool-suite` (branched from `main` at `4b87471`; Phase 1 was committed locally as `5c2da58` prior to the subsequent no-commit instruction — nothing pushed, `origin/main` remains at `4b87471`)
 - **Known dependency licenses:**
   - `@imgly/background-removal` (`^1.7.0`) — **AGPL**
+  - `libheif-js` (`1.23.7`, transitive via `heic-decode`) — **LGPL-3.0** (loaded lazily ONLY inside `convert.worker.ts` when native browser HEIC decode fails; Safari decodes HEIC natively without downloading this WASM)
   - `onnxruntime-web` (`^1.21.0`) — MIT
   - `jszip` (`^3.10.2`) — MIT / GPLv3 dual (MIT chosen)
   - `lucide-react` (`^1.79.0`) — ISC
   - `upng-js` (`2.1.0`) & `@types/upng-js` (`2.1.5`) — MIT
   - `svgo` (`4.1.0`) — MIT (browser export: `svgo/browser`)
+  - `omggif` (`1.0.10`) & `@types/omggif` (`1.0.5`) — MIT (pure JS GIF89a reader)
+  - `gifenc` (`1.0.3`) — MIT (pure JS GIF89a encoder)
+  - `utif2` (`4.1.0`) — MIT (TIFF decoder)
+  - `ag-psd` (`34.4.1`) — MIT (PSD decoder, `skipLayerImageData: true`, `useImageData: true`)
+  - `heic-decode` (`2.1.0`) — ISC (wrapper around `libheif-js/wasm-bundle`)
+- **Deferred formats:**
+  - **Camera RAW (DNG/CR2/NEF/ARW/etc.)**: Intentionally deferred (no `libraw-wasm` installed) due to 25–80 MB input sizes, mobile tab memory / single-threaded WASM stalls, and LGPL-2.1/CDDL licensing overhead.
+- **GIF & decoder implementation notes:**
+  - `omggif` stores frame delays in **10 ms centiseconds**; `gifenc` `writeFrame({ delay })` expects **milliseconds** (divides by 10). Delays `<= 1 cs` normalize to `100 ms`.
+  - Transparent GIF frames encode with `rgba4444` + `oneBitAlpha: true` + `dispose: 2` to prevent ghosting/black halos; opaque frames use `rgb565` + `dispose: 1`.
+  - Rotate (`landscape`/`portrait` scope) and Resize inspect GIF **logical screen** `reader.width` / `reader.height`, never individual partial sub-frame bounds.
+  - PSDs saved without "Maximize Compatibility" lack `psd.imageData` and return a clear inline error instead of crashing.
+  - `ag-psd` checks `typeof document` at import time; `decodePsdBuffer` explicitly calls `initializeCanvas(...)` with `OffscreenCanvas` / `ImageData` fallback so flat-composite PSD decoding works inside Web Workers.
 - **Known browser caveats:**
-  - iOS Safari ignores `COEP: credentialless` (`crossOriginIsolated === false`), forcing single-threaded WASM inside the worker (still keeps main thread responsive).
+  - iOS Safari ignores `COEP: credentialless` (`crossOriginIsolated === false`), forcing single-threaded WASM inside workers (main thread stays responsive). `libheif-js/wasm-bundle` runs single-threaded with no `SharedArrayBuffer` requirement.
   - iOS Safari `canvas.toBlob("image/webp")` silently returns PNG bytes; `resolveBlobFormat` guarantees the download extension matches actual blob MIME type.
   - Mobile WebGPU shader compilation can stall on first run; mobile defaults to WASM CPU (`isnet_quint8`).
+  - HEIC/TIFF/PSD original thumbnails before conversion cannot be previewed natively in Chromium (Safari renders HEIC natively); converted JPG outputs preview cleanly.
+  - **HTML to IMAGE (`<foreignObject>`):** Safari and Firefox have stricter SVG `<foreignObject>` rasterization limits (e.g., certain CSS grid/filter rules, web fonts, or cross-origin resources may fail to render or rasterize differently than Chromium). Raw external URL capture is blocked by browser CORS/same-origin rules; an unused `UrlCaptureAdapter` interface sits in `src/types/studio.ts` for optional future server-worker integration.
+  - **Phase 3 dependencies:** Zero new npm packages added (pure TypeScript + HTML5 Canvas + pointer events).
+  - **Phase 4 AI models (pinned, lazily fetched at runtime, zero new npm packages):**
+    - `realesr-general-x4v3.onnx` (**BSD-3-Clause**, `4,871,181` B, SHA-256 `09b757accd747d7e423c1d352b3e8f23e77cc5742d04bae958d4eb8082b76fa4`): hosted via **third-party re-host** `Heliosoph/realesrgan-onnx` @ `488e5dda07333179f229a6205d92135eea4c25e9`. Dynamic `[batch_size, 3, height, width]` float32 RGB `[0, 1]`. Automatic Catmull-Rom bicubic fallback protects users if this third-party host is ever unavailable.
+    - `face_detection_yunet_2023mar.onnx` (**MIT**, `232,589` B, SHA-256 `8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4`): official OpenCV Zoo `opencv/face_detection_yunet` @ `3cc26e7f1014a5ee5d74a42acee58bafc9d0a310`. Fixed `[1, 3, 640, 640]` float32 BGR `[0, 255]`, 12 output heads (`cls/obj/bbox/kps` at strides `8/16/32`). Do **not** switch to GitHub raw/jsDelivr URLs (they serve 131-byte Git LFS pointers).
+  - **License:** Root `LICENSE` contains the canonical GNU **AGPL-3.0** text (661 lines) matching `@imgly/background-removal` and compatible with `libheif-js` (LGPL-3.0).

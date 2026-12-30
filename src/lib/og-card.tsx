@@ -5,7 +5,7 @@ export const OG_SIZE = {
   height: 630,
 };
 
-export const OG_ALT = "ClearCut — Enter. Cut. Leave.";
+export const OG_ALT = "ClearCut — Drop. Edit. Done.";
 
 export interface OgCardOptions {
   badge?: string;
@@ -19,15 +19,15 @@ export interface OgCardOptions {
 }
 
 const DEFAULT_OG_OPTIONS: Required<OgCardOptions> = {
-  badge: "SUITE",
-  headlineStart: "Enter. ",
-  headlineAccent: "Cut.",
-  headlineEnd: " Leave.",
+  badge: "",
+  headlineStart: "Drop. ",
+  headlineAccent: "Edit.",
+  headlineEnd: " Done.",
   subtitle:
-    "Private bulk image tools running directly in your browser. Zero uploads, zero waiting.",
-  pills: ["Batch ZIP Export", "100% On-Device", "PNG • WebP • JPG • SVG"],
+    "Fast, browser-based 14-tool bulk image suite. Private by design — no uploads, no sign-ups.",
+  pills: ["14 Local Tools", "Private • In-Browser", "WebGPU • WASM • ZIP"],
   previewFilename: "clearcut_ready.png",
-  previewMeta: "Local Processing • Ready",
+  previewMeta: "Image Suite • Ready",
 };
 
 export function createClearCutOgImage(options?: OgCardOptions) {
@@ -127,23 +127,25 @@ export function createClearCutOgImage(options?: OgCardOptions) {
                 <span>Clear</span>
                 <span style={{ color: "#34d399" }}>Cut</span>
               </div>
-              <div
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  borderRadius: "9999px",
-                  border: "1px solid rgba(52, 211, 153, 0.35)",
-                  backgroundColor: "rgba(16, 185, 129, 0.14)",
-                  color: "#6ee7b7",
-                  fontSize: "18px",
-                  fontWeight: 700,
-                  padding: "6px 14px",
-                  letterSpacing: "0.08em",
-                }}
-              >
-                {opts.badge}
-              </div>
+              {opts.badge ? (
+                <div
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    borderRadius: "9999px",
+                    border: "1px solid rgba(52, 211, 153, 0.35)",
+                    backgroundColor: "rgba(16, 185, 129, 0.14)",
+                    color: "#6ee7b7",
+                    fontSize: "18px",
+                    fontWeight: 700,
+                    padding: "6px 14px",
+                    letterSpacing: "0.08em",
+                  }}
+                >
+                  {opts.badge}
+                </div>
+              ) : null}
             </div>
           </div>
 

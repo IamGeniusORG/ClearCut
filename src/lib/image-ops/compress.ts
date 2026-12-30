@@ -7,6 +7,12 @@ import {
   parseSvgDimensions,
   resolveTargetRasterMime,
 } from "@/lib/media-utils";
+import {
+  decodeGifBytes,
+  encodeGifBlob,
+  getGifMetadataFromBytes,
+  thinGifFrames,
+} from "@/lib/image-ops/gif";
 
 function ensureViewBox(originalSvg: string, optimizedSvg: string): string {
   const viewBoxMatch = originalSvg.match(/\bviewBox\s*=\s*["']([^"']+)["']/i);
@@ -55,7 +61,7 @@ async function compressSvgBlob(
         width: dims.width,
         height: dims.height,
         format: "image/svg+xml",
-        metaLabel: "Already optimal",
+        metaLabel: "Already optimal (kept original)",
       };
     }
 
@@ -89,11 +95,58 @@ export async function compressImageBlob(
   format: ToolOutputMime;
   metaLabel: string;
 }> {
-  if (isSvgFile(Object.assign(blob, { name }))) {
+  if (isSvgFile({ type: blob.type, name })) {
     return compressSvgBlob(blob, name, settings);
   }
 
-  const bitmap = await createImageBitmap(blob);
+  const looksLikeGif =
+    blob.type.toLowerCase() === "image/gif" || /\.gif$/i.test(name);
+  if (looksLikeGif) {
+    const bytes = new Uint8Array(await blob.arrayBuffer());
+    const meta = getGifMetadataFromBytes(bytes);
+    if (
+      meta &&
+      (meta.numFrames > 1 ||
+        (meta.numFrames === 1 && settings.outputFormat === "original"))
+    ) {
+      const decoded = decodeGifBytes(bytes);
+      const thinned = thinGifFrames(decoded.frames, settings.gifFrameStep);
+      const gifBlob = encodeGifBlob({
+        frames: thinned,
+        width: decoded.width,
+        height: decoded.height,
+        loopCount: decoded.loopCount,
+        colors: settings.gifColors,
+      });
+
+      if (gifBlob.size >= blob.size) {
+        return {
+          blob,
+          width: decoded.width,
+          height: decoded.height,
+          format: "image/gif",
+          metaLabel: "Already optimal (kept original)",
+        };
+      }
+
+      const delta = formatPercentDelta(blob.size, gifBlob.size);
+      const detail =
+        thinned.length > 1
+          ? `${thinned.length}f · ${settings.gifColors}c`
+          : `${settings.gifColors}c`;
+      return {
+        blob: gifBlob,
+        width: decoded.width,
+        height: decoded.height,
+        format: "image/gif",
+        metaLabel: `${delta} (${detail})`,
+      };
+    }
+  }
+
+  const bitmap = await createImageBitmap(blob, {
+    imageOrientation: "from-image",
+  });
   try {
     const w = bitmap.width;
     const h = bitmap.height;
@@ -132,7 +185,7 @@ export async function compressImageBlob(
       outBlob = await encodeCanvasToBlob(canvas, targetFormat, settings.quality);
     }
 
-    // Never inflate same-format output if the original was already tighter
+    // Never silently inflate same-format output if the original was already tighter
     const sameFormat =
       settings.outputFormat === "original" ||
       blob.type.toLowerCase() === targetFormat;
@@ -142,11 +195,21 @@ export async function compressImageBlob(
         width: w,
         height: h,
         format: targetFormat,
-        metaLabel: "Already optimal",
+        metaLabel: "Already optimal (kept original)",
       };
     }
 
     const delta = formatPercentDelta(blob.size, outBlob.size);
+    if (outBlob.size >= blob.size) {
+      return {
+        blob: outBlob,
+        width: w,
+        height: h,
+        format: targetFormat,
+        metaLabel: `${delta} (larger than input)`,
+      };
+    }
+
     return {
       blob: outBlob,
       width: w,

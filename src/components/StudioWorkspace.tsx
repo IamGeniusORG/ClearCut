@@ -644,6 +644,8 @@ export function StudioWorkspace() {
 
       <SiteHeader
         subtitle="Remove background"
+        badge="AI"
+        badgeAriaLabel="AI-powered tool"
         showPrivacyBadge={jobs.length === 0}
         desktopActions={
           jobs.length > 0 ? (
@@ -721,7 +723,7 @@ export function StudioWorkspace() {
         }
       />
 
-      <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8">
+      <main className="cc-container py-6 sm:py-8">
         {notice && (
           <div className="mb-4 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-2.5 text-xs text-amber-200">
             {notice}

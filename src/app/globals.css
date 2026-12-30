@@ -4,11 +4,49 @@
   color-scheme: dark;
 }
 
+html,
 body {
+  overflow-x: clip;
   background-color: #09090b;
   color: #fafafa;
   font-family: var(--font-sans), ui-sans-serif, system-ui, -apple-system, sans-serif;
   -webkit-font-smoothing: antialiased;
+}
+
+.cc-container {
+  margin-left: auto;
+  margin-right: auto;
+  width: 100%;
+  max-width: 1440px;
+  padding-left: 1rem;
+  padding-right: 1rem;
+}
+
+@media (min-width: 640px) {
+  .cc-container {
+    padding-left: 1.5rem;
+    padding-right: 1.5rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .cc-container {
+    width: 88%;
+    padding-left: 0;
+    padding-right: 0;
+  }
+}
+
+@media (min-width: 1280px) {
+  .cc-container {
+    width: 80%;
+  }
+}
+
+@media (min-width: 1536px) {
+  .cc-container {
+    width: 76%;
+  }
 }
 
 .checkerboard {

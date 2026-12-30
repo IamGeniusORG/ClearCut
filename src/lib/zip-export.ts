@@ -10,6 +10,37 @@ import {
 
 export { formatBytes, formatDuration, resolveBlobFormat };
 
+const KNOWN_CLEARCUT_SUFFIXES = [
+  "_no_bg",
+  "_compressed",
+  "_resized",
+  "_rotated",
+  "_watermarked",
+  "_to_jpg",
+  "_from_jpg",
+  "_animated",
+  "_cropped",
+  "_meme",
+  "_edited",
+  "_html_img",
+  "_upscaled",
+  "_blurred",
+  "_clean",
+  "_clearcut",
+];
+
+function stripKnownSuffix(stem: string): string {
+  const lower = stem.toLowerCase();
+  for (const suffix of KNOWN_CLEARCUT_SUFFIXES) {
+    // Match exact suffix or suffix with collision counter (e.g. _no_bg_2)
+    const re = new RegExp(`${suffix}(?:_\\d+)?$`, "i");
+    if (re.test(lower)) {
+      return stem.replace(re, "");
+    }
+  }
+  return stem;
+}
+
 export function getExtensionForFormat(format: OutputFormat): string {
   return getExtensionForMime(format);
 }
@@ -21,17 +52,18 @@ export function buildOutputFilename(
   suffix = "_no_bg"
 ): string {
   const dotIndex = originalName.lastIndexOf(".");
-  const stem = dotIndex > 0 ? originalName.slice(0, dotIndex) : originalName;
+  const rawStem = dotIndex > 0 ? originalName.slice(0, dotIndex) : originalName;
+  const cleanStem = stripKnownSuffix(rawStem) || rawStem;
   const ext = getExtensionForMime(format);
 
-  let candidate = `${stem}${suffix}.${ext}`;
+  let candidate = `${cleanStem}${suffix}.${ext}`;
   if (!usedNames) {
     return candidate;
   }
 
   let counter = 2;
   while (usedNames.has(candidate.toLowerCase())) {
-    candidate = `${stem}${suffix}_${counter}.${ext}`;
+    candidate = `${cleanStem}${suffix}_${counter}.${ext}`;
     counter += 1;
   }
   usedNames.add(candidate.toLowerCase());

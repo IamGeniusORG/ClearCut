@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Questions & New Tool Ideas
+    url: https://github.com/IamGeniusORG/ClearCut/discussions
+    about: Ask usage questions or propose new local-first browser image tools in GitHub Discussions.
+  - name: Security Vulnerability Report
+    url: https://github.com/IamGeniusORG/ClearCut/security
+    about: Please report security or sanitization vulnerabilities privately instead of opening a public issue.

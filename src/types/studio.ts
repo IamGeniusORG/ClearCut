@@ -4,7 +4,7 @@ export type ComputeDevice = "gpu" | "cpu";
 
 export type OutputFormat = "image/png" | "image/webp" | "image/jpeg";
 
-export type ToolOutputMime = OutputFormat | "image/svg+xml";
+export type ToolOutputMime = OutputFormat | "image/svg+xml" | "image/gif";
 
 export type BackgroundMode = "transparent" | "color";
 
@@ -15,7 +15,16 @@ export type ToolId =
   | "compress"
   | "resize"
   | "rotate"
-  | "watermark";
+  | "watermark"
+  | "convert-to-jpg"
+  | "convert-from-jpg"
+  | "crop"
+  | "meme"
+  | "editor"
+  | "html-to-image"
+  | "upscale"
+  | "blur-face"
+  | "remove-watermark";
 
 export type ToolCategory =
   | "all"
@@ -30,7 +39,16 @@ export type ToolIconKey =
   | "minimize"
   | "maximize"
   | "rotate"
-  | "stamp";
+  | "stamp"
+  | "to-jpg"
+  | "from-jpg"
+  | "crop"
+  | "smile"
+  | "sliders"
+  | "code"
+  | "upscale"
+  | "blur-face"
+  | "eraser";
 
 export interface ToolDefinition {
   id: ToolId;
@@ -128,7 +146,7 @@ export interface AddHistoryInput {
   metaLabel?: string;
 }
 
-// --- Phase 1 Tool Settings ---
+// --- Phase 1 & Phase 2 Tool Settings ---
 
 export type RotateAction = "cw90" | "ccw90" | "180" | "flip-h" | "flip-v";
 export type RotateScope = "all" | "landscape" | "portrait";
@@ -191,6 +209,122 @@ export interface CompressSettings {
   preset: CompressPreset;
   quality: number;
   pngColors: number; // 0 = lossless, 16..256 = quantized palette
+  gifColors: number; // 16..256 palette size for animated GIFs
+  gifFrameStep: number; // 1 = keep all frames, 2 = keep every 2nd frame
   outputFormat: OutputFormat | "original";
   svgPrecision: number;
 }
+
+export interface ConvertToJpgSettings {
+  quality: number;
+  matteColor: string;
+}
+
+export type ConvertFromJpgTarget = "image/png" | "image/webp" | "image/gif";
+
+export interface ConvertFromJpgSettings {
+  targetFormat: ConvertFromJpgTarget;
+  quality: number;
+  gifColors: number;
+}
+
+export type GifFitMode = "contain" | "cover";
+
+export interface AnimatedGifSettings {
+  width: number;
+  height: number;
+  fit: GifFitMode;
+  matteColor: string;
+  loopCount: number; // 0 = infinite
+  globalDelayMs: number;
+  colors: number; // 16..256
+}
+
+// --- Phase 3 Tool Settings ---
+
+export type CropAspectPreset =
+  | "free"
+  | "1:1"
+  | "4:5"
+  | "16:9"
+  | "9:16"
+  | "3:2"
+  | "2:3";
+
+export interface CropRect {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+export interface BatchCropSettings {
+  aspectPreset: Exclude<CropAspectPreset, "free">;
+  outputFormat: OutputFormat | "original";
+  quality: number;
+}
+
+export type HtmlExportFormat = OutputFormat | "image/svg+xml";
+
+export interface UrlCaptureRequest {
+  url: string;
+  width: number;
+  height: number;
+  scale: 1 | 2;
+  format: OutputFormat;
+  fullPage?: boolean;
+}
+
+/**
+ * Unused adapter interface reserved for optional future Playwright/Chromium
+ * server-backed URL capture. Not wired into any client UI in the static build.
+ */
+export interface UrlCaptureAdapter {
+  readonly id: string;
+  capture(request: UrlCaptureRequest): Promise<Blob>;
+}
+
+// --- Phase 4 AI Tool Settings ---
+
+export type UpscaleScale = 2 | 4;
+export type UpscaleEngine = "ai" | "fast";
+
+export type RedactionStyle = "blur" | "pixelate" | "blackout";
+
+export interface RedactionBox {
+  id: string;
+  x: number; // natural px
+  y: number; // natural px
+  width: number; // natural px
+  height: number; // natural px
+  source: "auto" | "manual";
+  score?: number;
+  enabled: boolean;
+}
+
+export type InpaintMode = "ai" | "smart" | "heal" | "deblend";
+export type DeblendTone = "auto" | "light" | "dark";
+export type MaskToolKind = "brush" | "box" | "erase";
+
+export interface MaskPoint {
+  x: number; // natural px
+  y: number; // natural px
+}
+
+export type MaskAction =
+  | {
+      id: string;
+      kind: "stroke";
+      erase: boolean;
+      radius: number; // natural px
+      points: MaskPoint[];
+    }
+  | {
+      id: string;
+      kind: "rect";
+      erase: boolean;
+      x: number; // natural px
+      y: number; // natural px
+      width: number; // natural px
+      height: number; // natural px
+    };

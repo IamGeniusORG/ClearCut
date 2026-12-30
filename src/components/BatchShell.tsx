@@ -67,6 +67,7 @@ interface BatchShellProps<TSettings> {
   afterLabel?: string;
   enableCompare?: boolean;
   summaryBanner?: (jobs: ToolJob<TSettings>[]) => ReactNode;
+  emptyTopSlot?: ReactNode;
   controls: ReactNode;
   processFile: (
     file: File,
@@ -93,6 +94,7 @@ export function BatchShell<TSettings>({
   afterLabel,
   enableCompare = true,
   summaryBanner,
+  emptyTopSlot,
   controls,
   processFile,
   zipFilename,
@@ -481,6 +483,24 @@ export function BatchShell<TSettings>({
 
   const sendTargets = useMemo(() => getSendToTargets(tool.id), [tool.id]);
 
+  const acceptAttr = useMemo(() => {
+    const tokens = new Set<string>(["image/*"]);
+    if (tool.supportsSvg) tokens.add(".svg");
+    if (tool.acceptedMimeTypes.includes("image/heic")) {
+      tokens.add(".heic");
+      tokens.add(".heif");
+    }
+    if (tool.acceptedMimeTypes.includes("image/tiff")) {
+      tokens.add(".tif");
+      tokens.add(".tiff");
+    }
+    if (tool.acceptedMimeTypes.includes("image/vnd.adobe.photoshop")) {
+      tokens.add(".psd");
+      tokens.add("image/vnd.adobe.photoshop");
+    }
+    return Array.from(tokens).join(",");
+  }, [tool.acceptedMimeTypes, tool.supportsSvg]);
+
   return (
     <div
       className="min-h-screen overflow-x-hidden bg-zinc-950 text-zinc-100"
@@ -502,7 +522,7 @@ export function BatchShell<TSettings>({
       <input
         ref={fileInputRef}
         type="file"
-        accept={tool.supportsSvg ? "image/*,.svg" : "image/*"}
+        accept={acceptAttr}
         multiple
         className="hidden"
         onChange={(e) => {
@@ -591,7 +611,7 @@ export function BatchShell<TSettings>({
         }
       />
 
-      <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8">
+      <main className="cc-container py-6 sm:py-8">
         {notice && (
           <div className="mb-4 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-2.5 text-xs text-amber-200">
             {notice}
@@ -600,6 +620,7 @@ export function BatchShell<TSettings>({
 
         {jobs.length === 0 ? (
           <section className="mx-auto flex max-w-3xl flex-col items-center pt-4 pb-10 text-center sm:pt-10">
+            {emptyTopSlot && <div className="mb-5">{emptyTopSlot}</div>}
             <h1 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">
               {headline}
             </h1>

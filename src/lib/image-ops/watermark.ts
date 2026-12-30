@@ -5,7 +5,9 @@ import type {
 } from "@/types/studio";
 import {
   createWorkCanvas,
+  decodeSvgToImageElement,
   encodeCanvasToBlob,
+  isSvgFile,
   resolveTargetRasterMime,
 } from "@/lib/media-utils";
 
@@ -60,6 +62,12 @@ export async function watermarkImageBlob(
 }> {
   const bitmap = await createImageBitmap(blob);
   let logoBitmap: ImageBitmap | null = null;
+  let logoSvg: {
+    image: HTMLImageElement;
+    width: number;
+    height: number;
+    cleanup: () => void;
+  } | null = null;
   try {
     const w = bitmap.width;
     const h = bitmap.height;
@@ -90,12 +98,32 @@ export async function watermarkImageBlob(
     ctx.globalAlpha = alpha;
 
     if (settings.type === "image" && logoBlob) {
-      logoBitmap = await createImageBitmap(logoBlob);
+      let logoSource: CanvasImageSource;
+      let naturalLogoW: number;
+      let naturalLogoH: number;
+
+      if (
+        isSvgFile({
+          type: logoBlob.type,
+          name: "name" in logoBlob ? String((logoBlob as File).name) : undefined,
+        })
+      ) {
+        logoSvg = await decodeSvgToImageElement(logoBlob);
+        logoSource = logoSvg.image;
+        naturalLogoW = logoSvg.width;
+        naturalLogoH = logoSvg.height;
+      } else {
+        logoBitmap = await createImageBitmap(logoBlob);
+        logoSource = logoBitmap;
+        naturalLogoW = logoBitmap.width;
+        naturalLogoH = logoBitmap.height;
+      }
+
       const scaleFactor = Math.max(5, Math.min(100, settings.imageScale)) / 100;
       const logoW = Math.max(16, Math.round(w * scaleFactor));
       const logoH = Math.max(
         16,
-        Math.round((logoW / logoBitmap.width) * logoBitmap.height)
+        Math.round((logoW / Math.max(1, naturalLogoW)) * naturalLogoH)
       );
 
       if (settings.tiled) {
@@ -106,7 +134,7 @@ export async function watermarkImageBlob(
             ctx.save();
             ctx.translate(cx, cy);
             ctx.rotate(radians);
-            ctx.drawImage(logoBitmap, -logoW / 2, -logoH / 2, logoW, logoH);
+            ctx.drawImage(logoSource, -logoW / 2, -logoH / 2, logoW, logoH);
             ctx.restore();
           }
         }
@@ -121,7 +149,7 @@ export async function watermarkImageBlob(
 
         ctx.translate(drawX, drawY);
         ctx.rotate(radians);
-        ctx.drawImage(logoBitmap, -logoW / 2, -logoH / 2, logoW, logoH);
+        ctx.drawImage(logoSource, -logoW / 2, -logoH / 2, logoW, logoH);
       }
     } else if (settings.text.trim().length > 0) {
       const text = settings.text;
@@ -135,6 +163,8 @@ export async function watermarkImageBlob(
       ctx.strokeStyle = settings.strokeColor;
       ctx.lineWidth = Math.max(0, settings.strokeWidth);
       ctx.lineJoin = "round";
+      ctx.shadowColor = "rgba(0, 0, 0, 0.45)";
+      ctx.shadowBlur = Math.max(2, Math.round(scaledFontPx * 0.08));
 
       const drawTextAt = (
         x: number,
@@ -189,5 +219,6 @@ export async function watermarkImageBlob(
   } finally {
     bitmap.close();
     logoBitmap?.close();
+    logoSvg?.cleanup();
   }
 }

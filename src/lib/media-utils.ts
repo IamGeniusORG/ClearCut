@@ -22,7 +22,8 @@ export function resolveToolOutputMime(
     blob.type === "image/png" ||
     blob.type === "image/webp" ||
     blob.type === "image/jpeg" ||
-    blob.type === "image/svg+xml"
+    blob.type === "image/svg+xml" ||
+    blob.type === "image/gif"
   ) {
     return blob.type;
   }
@@ -37,6 +38,8 @@ export function getExtensionForMime(format: ToolOutputMime): string {
       return "jpg";
     case "image/svg+xml":
       return "svg";
+    case "image/gif":
+      return "gif";
     case "image/png":
     default:
       return "png";
@@ -56,21 +59,95 @@ export function resolveTargetRasterMime(
   return hasTransparencyFallback;
 }
 
-export function isSvgFile(file: Blob & { name?: string }): boolean {
+export function isSvgFile(file: { type: string; name?: string }): boolean {
   if (file.type.toLowerCase() === "image/svg+xml") return true;
   if (file.name && /\.svg$/i.test(file.name)) return true;
+  return false;
+}
+
+export function isGifFile(file: { type: string; name?: string }): boolean {
+  if (file.type.toLowerCase() === "image/gif") return true;
+  if (file.name && /\.gif$/i.test(file.name)) return true;
+  return false;
+}
+
+export function isHeicFile(file: { type: string; name?: string }): boolean {
+  const mime = file.type.toLowerCase();
+  if (mime === "image/heic" || mime === "image/heif") return true;
+  if (file.name && /\.(heic|heif)$/i.test(file.name)) return true;
+  return false;
+}
+
+export function isTiffFile(file: { type: string; name?: string }): boolean {
+  const mime = file.type.toLowerCase();
+  if (mime === "image/tiff" || mime === "image/tif") return true;
+  if (file.name && /\.(tiff|tif)$/i.test(file.name)) return true;
+  return false;
+}
+
+export function isPsdFile(file: { type: string; name?: string }): boolean {
+  const mime = file.type.toLowerCase();
+  if (
+    mime === "image/vnd.adobe.photoshop" ||
+    mime === "application/x-photoshop" ||
+    mime === "image/psd"
+  ) {
+    return true;
+  }
+  if (file.name && /\.psd$/i.test(file.name)) return true;
   return false;
 }
 
 export function isSupportedRasterFile(file: File): boolean {
   const mime = file.type.toLowerCase();
   if (mime.startsWith("image/") && mime !== "image/svg+xml") return true;
-  return /\.(jpe?g|png|webp|heic|heif|avif|bmp|gif)$/i.test(file.name);
+  return /\.(jpe?g|png|webp|heic|heif|avif|bmp|gif|tiff?|psd)$/i.test(
+    file.name
+  );
 }
 
 export function isSupportedImageOrSvgFile(file: File, allowSvg: boolean): boolean {
   if (allowSvg && isSvgFile(file)) return true;
   return isSupportedRasterFile(file);
+}
+
+/**
+ * Main-thread SVG raster decoder using HTMLImageElement (safe in Chromium/Safari/Firefox,
+ * unlike `createImageBitmap(svgBlob)` which fails across browsers).
+ */
+export async function decodeSvgToImageElement(
+  blob: Blob
+): Promise<{
+  image: HTMLImageElement;
+  width: number;
+  height: number;
+  cleanup: () => void;
+}> {
+  if (typeof Image === "undefined" || typeof URL === "undefined") {
+    throw new Error("SVG decoding requires a browser main-thread context.");
+  }
+  const svgText = await blob.text();
+  const dims = parseSvgDimensions(svgText);
+  const sizedSvg = scaleSvgMarkup(svgText, dims.width, dims.height);
+  const svgBlob = new Blob([sizedSvg], { type: "image/svg+xml;charset=utf-8" });
+  const objectUrl = URL.createObjectURL(svgBlob);
+
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => {
+      resolve({
+        image: img,
+        width: img.naturalWidth || dims.width,
+        height: img.naturalHeight || dims.height,
+        cleanup: () => URL.revokeObjectURL(objectUrl),
+      });
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(objectUrl);
+      reject(new Error("Could not decode SVG image."));
+    };
+    img.src = objectUrl;
+  });
 }
 
 export function getImageDimensions(
@@ -206,6 +283,14 @@ export function formatBytes(bytes: number): string {
 export function formatDuration(ms: number): string {
   if (ms < 1000) return `${Math.round(ms)} ms`;
   return `${(ms / 1000).toFixed(2)} s`;
+}
+
+export async function timedAsync<T>(
+  fn: () => Promise<T>
+): Promise<{ result: T; durationMs: number }> {
+  const startedAt = performance.now();
+  const result = await fn();
+  return { result, durationMs: performance.now() - startedAt };
 }
 
 export function formatPercentDelta(originalBytes: number, nextBytes: number): string {

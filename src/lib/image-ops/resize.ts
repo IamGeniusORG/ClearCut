@@ -7,6 +7,13 @@ import {
   resolveTargetRasterMime,
   scaleSvgMarkup,
 } from "@/lib/media-utils";
+import {
+  MAX_GIF_SIDE,
+  decodeGifBytes,
+  encodeGifBlob,
+  getGifMetadataFromBytes,
+  resizeRgbaFrame,
+} from "@/lib/image-ops/gif";
 
 const MAX_OUTPUT_SIDE = 8192;
 
@@ -80,7 +87,7 @@ export async function resizeImageBlob(
   format: ToolOutputMime;
   metaLabel: string;
 }> {
-  if (isSvgFile(Object.assign(blob, { name }))) {
+  if (isSvgFile({ type: blob.type, name })) {
     const svgText = await blob.text();
     const orig = parseSvgDimensions(svgText);
     const target = computeTargetDimensions(orig.width, orig.height, settings);
@@ -95,7 +102,74 @@ export async function resizeImageBlob(
     };
   }
 
-  const bitmap = await createImageBitmap(blob);
+  const looksLikeGif =
+    blob.type.toLowerCase() === "image/gif" || /\.gif$/i.test(name);
+  if (looksLikeGif) {
+    const bytes = new Uint8Array(await blob.arrayBuffer());
+    const meta = getGifMetadataFromBytes(bytes);
+    if (
+      meta &&
+      (meta.numFrames > 1 ||
+        (meta.numFrames === 1 && settings.outputFormat === "original"))
+    ) {
+      // Compute target dimensions from the GIF logical screen dimensions
+      const rawTarget = computeTargetDimensions(
+        meta.width,
+        meta.height,
+        settings
+      );
+      let targetW = rawTarget.width;
+      let targetH = rawTarget.height;
+      let wasCapped = rawTarget.wasCapped;
+
+      if (targetW > MAX_GIF_SIDE || targetH > MAX_GIF_SIDE) {
+        const gifClamp = Math.min(
+          MAX_GIF_SIDE / targetW,
+          MAX_GIF_SIDE / targetH
+        );
+        targetW = Math.max(1, Math.round(targetW * gifClamp));
+        targetH = Math.max(1, Math.round(targetH * gifClamp));
+        wasCapped = true;
+      }
+
+      const decoded = decodeGifBytes(bytes);
+      const resizedFrames = decoded.frames.map((frame) => ({
+        rgba: resizeRgbaFrame(
+          frame.rgba,
+          frame.width,
+          frame.height,
+          targetW,
+          targetH
+        ),
+        width: targetW,
+        height: targetH,
+        delayMs: frame.delayMs,
+        hasTransparency: frame.hasTransparency,
+      }));
+
+      const gifBlob = encodeGifBlob({
+        frames: resizedFrames,
+        width: targetW,
+        height: targetH,
+        loopCount: decoded.loopCount,
+        colors: 256,
+      });
+
+      const framesNote =
+        decoded.frames.length > 1 ? ` · ${decoded.frames.length}f GIF` : " · GIF";
+      return {
+        blob: gifBlob,
+        width: targetW,
+        height: targetH,
+        format: "image/gif",
+        metaLabel: `${meta.width}×${meta.height} → ${targetW}×${targetH}${framesNote}${wasCapped ? " (capped)" : ""}`,
+      };
+    }
+  }
+
+  const bitmap = await createImageBitmap(blob, {
+    imageOrientation: "from-image",
+  });
   try {
     const srcW = bitmap.width;
     const srcH = bitmap.height;

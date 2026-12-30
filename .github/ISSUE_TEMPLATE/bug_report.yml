@@ -1,0 +1,56 @@
+name: Bug report
+description: Report a rendering, conversion, performance, or UI bug in ClearCut
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: tool
+    attributes:
+      label: Affected tool
+      options:
+        - Tool Hub (/)
+        - Remove background (/remove-background)
+        - Compress IMAGE (/compress)
+        - Resize IMAGE (/resize)
+        - Rotate IMAGE (/rotate)
+        - Crop IMAGE (/crop)
+        - Photo editor (/editor)
+        - Meme generator (/meme)
+        - Upscale Image (/upscale)
+        - Blur face (/blur-face)
+        - Convert to JPG (/convert-to-jpg)
+        - Convert from JPG (/convert-from-jpg)
+        - HTML to IMAGE (/html-to-image)
+        - Watermark IMAGE (/watermark)
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser & version
+      placeholder: e.g., Chrome 131, Safari 18.2 (iOS)
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: OS & device
+      placeholder: e.g., Windows 11 laptop, iPhone 15
+    validations:
+      required: true
+  - type: input
+    id: file_format
+    attributes:
+      label: Input file format & approximate size / dimensions
+      placeholder: e.g., animated GIF 640x480 (1.8 MB), HEIC 12 MP
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: Describe what you did, expected output, and what actually happened.
+    validations:
+      required: true
+  - type: textarea
+    id: console
+    attributes:
+      label: Console errors (if any)
+      render: text

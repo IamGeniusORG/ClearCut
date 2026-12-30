@@ -1,7 +1,14 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Download, Layers, MoveHorizontal, X } from "lucide-react";
+import {
+  Download,
+  Layers,
+  MoveHorizontal,
+  X,
+  ZoomIn,
+  ZoomOut,
+} from "lucide-react";
 import type { BackgroundSettings, ToolOutputMime } from "@/types/studio";
 import {
   buildOutputFilename,
@@ -45,6 +52,7 @@ export function CompareSlider({
 }: CompareSliderProps) {
   const [splitPercent, setSplitPercent] = useState(50);
   const [viewMode, setViewMode] = useState<ViewMode>("split");
+  const [zoom, setZoom] = useState<1 | 2 | 4>(1);
   const stageRef = useRef<HTMLDivElement>(null);
   const draggingRef = useRef(false);
 
@@ -52,6 +60,9 @@ export function CompareSlider({
     if (!item) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
+      else if (e.key === "1") setZoom(1);
+      else if (e.key === "2") setZoom(2);
+      else if (e.key === "4") setZoom(4);
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
@@ -89,7 +100,7 @@ export function CompareSlider({
       onClick={onClose}
     >
       <div
-        className="flex max-h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-950 shadow-2xl"
+        className="flex max-h-[92vh] w-full max-w-[92vw] flex-col overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-950 shadow-2xl xl:max-w-[80vw] 2xl:max-w-[1440px]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Modal Header */}
@@ -112,7 +123,37 @@ export function CompareSlider({
             </p>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            {/* Squoosh-style Zoom toggle */}
+            <div className="inline-flex items-center rounded-lg border border-zinc-800 bg-zinc-900 p-0.5 text-xs">
+              <button
+                type="button"
+                aria-label="Zoom out"
+                disabled={zoom === 1}
+                onClick={() => setZoom((z) => (z === 4 ? 2 : 1))}
+                className="rounded-md p-1 text-zinc-400 transition hover:text-zinc-100 disabled:opacity-35"
+              >
+                <ZoomOut className="h-3.5 w-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={() => setZoom((z) => (z === 1 ? 2 : z === 2 ? 4 : 1))}
+                aria-label={`Zoom level ${zoom}x`}
+                className="min-w-[34px] rounded-md px-1 font-mono text-[11px] font-semibold text-zinc-200 hover:text-white"
+              >
+                {zoom}×
+              </button>
+              <button
+                type="button"
+                aria-label="Zoom in"
+                disabled={zoom === 4}
+                onClick={() => setZoom((z) => (z === 1 ? 2 : 4))}
+                className="rounded-md p-1 text-zinc-400 transition hover:text-zinc-100 disabled:opacity-35"
+              >
+                <ZoomIn className="h-3.5 w-3.5" />
+              </button>
+            </div>
+
             <div className="inline-flex rounded-lg border border-zinc-800 bg-zinc-900 p-0.5 text-xs">
               {(
                 [
@@ -157,7 +198,13 @@ export function CompareSlider({
         </div>
 
         {/* Comparison Canvas */}
-        <div className="relative flex flex-1 items-center justify-center overflow-hidden bg-zinc-950 p-3 sm:p-6">
+        <div
+          className={`relative flex flex-1 bg-zinc-950 p-3 sm:p-6 ${
+            zoom > 1
+              ? "items-start justify-start overflow-auto"
+              : "items-center justify-center overflow-hidden"
+          }`}
+        >
           <div
             ref={stageRef}
             onPointerDown={(e) => {
@@ -176,7 +223,10 @@ export function CompareSlider({
             onPointerCancel={() => {
               draggingRef.current = false;
             }}
-            style={cutoutBackdropStyle}
+            style={{
+              ...cutoutBackdropStyle,
+              ...(zoom > 1 ? { width: `${zoom * 100}%`, flexShrink: 0 } : {}),
+            }}
             className={`relative select-none overflow-hidden rounded-xl border border-zinc-800 ${
               background.mode === "transparent" ? "checkerboard" : ""
             } ${viewMode === "split" ? "cursor-ew-resize touch-none" : ""}`}
@@ -189,7 +239,9 @@ export function CompareSlider({
                   : `${afterLabel} ${item.name}`
               }
               draggable={false}
-              className="block max-h-[68vh] max-w-full object-contain"
+              className={`block object-contain ${
+                zoom > 1 ? "w-full h-auto" : "max-h-[68vh] max-w-full"
+              }`}
             />
 
             {viewMode === "split" && (

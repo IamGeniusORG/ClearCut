@@ -26,19 +26,19 @@ export const metadata: Metadata = {
     template: "%s — ClearCut",
   },
   description:
-    "Enter. Cut. Leave. Private bulk image tools running directly in your browser — remove backgrounds, compress, resize, rotate, and watermark with zero uploads.",
+    "Drop. Edit. Done. Fast, browser-based bulk image tools — remove backgrounds, compress, resize, crop, convert, upscale, blur faces, and more with no server uploads.",
   openGraph: {
-    title: "ClearCut — Enter. Cut. Leave.",
+    title: "ClearCut — Image Suite",
     description:
-      "Private bulk image tools running directly in your browser. Zero uploads, zero waiting.",
+      "Drop. Edit. Done. Fast, browser-based bulk image tools. Private by design — no uploads, no sign-ups.",
     siteName: "ClearCut",
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "ClearCut — Enter. Cut. Leave.",
+    title: "ClearCut — Image Suite",
     description:
-      "Private bulk image tools running directly in your browser. Zero uploads, zero waiting.",
+      "Drop. Edit. Done. Fast, browser-based bulk image tools. Private by design — no uploads, no sign-ups.",
   },
 };
 
