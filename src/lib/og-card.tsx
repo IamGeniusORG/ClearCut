@@ -5,9 +5,34 @@ export const OG_SIZE = {
   height: 630,
 };
 
-export const OG_ALT = "ClearCut — Enter. Cut. Leave.";
+export const OG_ALT = "ClearCut — Drop. Edit. Done.";
 
-export function createClearCutOgImage() {
+export interface OgCardOptions {
+  badge?: string;
+  headlineStart?: string;
+  headlineAccent?: string;
+  headlineEnd?: string;
+  subtitle?: string;
+  pills?: string[];
+  previewFilename?: string;
+  previewMeta?: string;
+}
+
+const DEFAULT_OG_OPTIONS: Required<OgCardOptions> = {
+  badge: "",
+  headlineStart: "Drop. ",
+  headlineAccent: "Edit.",
+  headlineEnd: " Done.",
+  subtitle:
+    "Fast, browser-based 14-tool bulk image suite. Private by design — no uploads, no sign-ups.",
+  pills: ["14 Local Tools", "Private • In-Browser", "WebGPU • WASM • ZIP"],
+  previewFilename: "clearcut_ready.png",
+  previewMeta: "Image Suite • Ready",
+};
+
+export function createClearCutOgImage(options?: OgCardOptions) {
+  const opts = { ...DEFAULT_OG_OPTIONS, ...options };
+
   return new ImageResponse(
     (
       <div
@@ -102,23 +127,25 @@ export function createClearCutOgImage() {
                 <span>Clear</span>
                 <span style={{ color: "#34d399" }}>Cut</span>
               </div>
-              <div
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  borderRadius: "9999px",
-                  border: "1px solid rgba(52, 211, 153, 0.35)",
-                  backgroundColor: "rgba(16, 185, 129, 0.14)",
-                  color: "#6ee7b7",
-                  fontSize: "18px",
-                  fontWeight: 700,
-                  padding: "6px 14px",
-                  letterSpacing: "0.08em",
-                }}
-              >
-                AI
-              </div>
+              {opts.badge ? (
+                <div
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    borderRadius: "9999px",
+                    border: "1px solid rgba(52, 211, 153, 0.35)",
+                    backgroundColor: "rgba(16, 185, 129, 0.14)",
+                    color: "#6ee7b7",
+                    fontSize: "18px",
+                    fontWeight: 700,
+                    padding: "6px 14px",
+                    letterSpacing: "0.08em",
+                  }}
+                >
+                  {opts.badge}
+                </div>
+              ) : null}
             </div>
           </div>
 
@@ -127,16 +154,16 @@ export function createClearCutOgImage() {
             <div
               style={{
                 display: "flex",
-                fontSize: "62px",
+                fontSize: "60px",
                 fontWeight: 700,
                 letterSpacing: "-0.03em",
                 lineHeight: 1.08,
                 color: "#ffffff",
               }}
             >
-              <span>Enter.&nbsp;</span>
-              <span style={{ color: "#34d399" }}>Cut.</span>
-              <span>&nbsp;Leave.</span>
+              <span>{opts.headlineStart}</span>
+              <span style={{ color: "#34d399" }}>{opts.headlineAccent}</span>
+              <span>{opts.headlineEnd}</span>
             </div>
             <div
               style={{
@@ -146,33 +173,30 @@ export function createClearCutOgImage() {
                 color: "#a1a1aa",
               }}
             >
-              Instant batch AI background removal directly in your browser.
-              Zero uploads, zero waiting.
+              {opts.subtitle}
             </div>
           </div>
 
           {/* Feature Pills */}
-          <div style={{ display: "flex", gap: "12px" }}>
-            {["Batch ZIP Export", "100% On-Device", "PNG • WebP • JPG"].map(
-              (label) => (
-                <div
-                  key={label}
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    borderRadius: "9999px",
-                    border: "1px solid #27272a",
-                    backgroundColor: "#18181b",
-                    color: "#e4e4e7",
-                    fontSize: "18px",
-                    fontWeight: 600,
-                    padding: "10px 18px",
-                  }}
-                >
-                  {label}
-                </div>
-              )
-            )}
+          <div style={{ display: "flex", gap: "12px", flexWrap: "wrap" }}>
+            {opts.pills.map((label) => (
+              <div
+                key={label}
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  borderRadius: "9999px",
+                  border: "1px solid #27272a",
+                  backgroundColor: "#18181b",
+                  color: "#e4e4e7",
+                  fontSize: "18px",
+                  fontWeight: 600,
+                  padding: "10px 18px",
+                }}
+              >
+                {label}
+              </div>
+            ))}
           </div>
         </div>
 
@@ -208,7 +232,6 @@ export function createClearCutOgImage() {
               justifyContent: "center",
             }}
           >
-            {/* Stylized Subject Cutout Silhouette */}
             <svg
               width="170"
               height="170"
@@ -258,10 +281,10 @@ export function createClearCutOgImage() {
                   color: "#fafafa",
                 }}
               >
-                cutout_ready.png
+                {opts.previewFilename}
               </span>
               <span style={{ fontSize: "14px", color: "#a1a1aa" }}>
-                Transparent Alpha • Ready
+                {opts.previewMeta}
               </span>
             </div>
             <div

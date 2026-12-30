@@ -4,17 +4,23 @@ interface ClearCutLogoProps {
   size?: number;
   showWordmark?: boolean;
   subtitle?: string;
+  subtitleClassName?: string;
+  badge?: string;
+  badgeAriaLabel?: string;
 }
 
 export function ClearCutLogo({
   size = 40,
   showWordmark = true,
   subtitle,
+  subtitleClassName = "text-xs text-zinc-400",
+  badge,
+  badgeAriaLabel,
 }: ClearCutLogoProps) {
   const gradId = useId();
 
   return (
-    <div className="flex items-center gap-3">
+    <div className="flex items-center gap-2.5 sm:gap-3">
       <svg
         width={size}
         height={size}
@@ -62,16 +68,21 @@ export function ClearCutLogo({
       </svg>
 
       {showWordmark && (
-        <div>
-          <div className="flex items-center gap-2">
+        <div className="min-w-0">
+          <div className="flex items-center gap-1.5 sm:gap-2">
             <span className="text-base font-bold tracking-tight text-white sm:text-lg">
               Clear<span className="text-emerald-400">Cut</span>
             </span>
-            <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-emerald-300 uppercase">
-              AI
-            </span>
+            {badge && (
+              <span
+                aria-label={badgeAriaLabel}
+                className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-1.5 py-0.5 text-[10px] font-semibold tracking-wide text-emerald-300 uppercase sm:px-2"
+              >
+                {badge}
+              </span>
+            )}
           </div>
-          {subtitle && <p className="text-xs text-zinc-400">{subtitle}</p>}
+          {subtitle && <p className={subtitleClassName}>{subtitle}</p>}
         </div>
       )}
     </div>

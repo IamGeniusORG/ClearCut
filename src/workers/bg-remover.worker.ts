@@ -1,5 +1,6 @@
 import type { Config } from "@imgly/background-removal";
 import type { ComputeDevice, ModelQuality } from "@/types/studio";
+import { configureOnnxLogging } from "@/lib/onnx-shared";
 
 type WorkerRequest =
   | {
@@ -15,41 +16,6 @@ type WorkerRequest =
       model: ModelQuality;
       device: ComputeDevice;
     };
-
-let configuredCpuLogging = false;
-let configuredGpuLogging = false;
-
-function setOrtErrorLogLevel(mod: typeof import("onnxruntime-web")) {
-  const env = mod.default?.env ?? mod.env;
-  if (env) {
-    env.logLevel = "error";
-  }
-}
-
-async function configureOnnxLogging(device: ComputeDevice): Promise<void> {
-  if (!configuredCpuLogging) {
-    try {
-      setOrtErrorLogLevel(await import("onnxruntime-web"));
-      configuredCpuLogging = true;
-    } catch {
-      // Ignore if CPU runtime is unavailable
-    }
-  }
-
-  if (
-    !configuredGpuLogging &&
-    device === "gpu" &&
-    typeof navigator !== "undefined" &&
-    "gpu" in navigator
-  ) {
-    try {
-      setOrtErrorLogLevel(await import("onnxruntime-web/webgpu"));
-      configuredGpuLogging = true;
-    } catch {
-      // Ignore if WebGPU runtime is unavailable
-    }
-  }
-}
 
 function formatStageLabel(key: string): string {
   if (key.startsWith("fetch:")) {

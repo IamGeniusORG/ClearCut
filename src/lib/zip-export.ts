@@ -1,82 +1,121 @@
 import JSZip from "jszip";
-import type { ImageJob, OutputFormat } from "@/types/studio";
+import type { ImageJob, OutputFormat, ToolOutputMime } from "@/types/studio";
+import {
+  formatBytes,
+  formatDuration,
+  getExtensionForMime,
+  resolveBlobFormat,
+  resolveToolOutputMime,
+} from "@/lib/media-utils";
+
+export { formatBytes, formatDuration, resolveBlobFormat };
+
+const KNOWN_CLEARCUT_SUFFIXES = [
+  "_no_bg",
+  "_compressed",
+  "_resized",
+  "_rotated",
+  "_watermarked",
+  "_to_jpg",
+  "_from_jpg",
+  "_animated",
+  "_cropped",
+  "_meme",
+  "_edited",
+  "_html_img",
+  "_upscaled",
+  "_blurred",
+  "_clean",
+  "_clearcut",
+];
+
+function stripKnownSuffix(stem: string): string {
+  const lower = stem.toLowerCase();
+  for (const suffix of KNOWN_CLEARCUT_SUFFIXES) {
+    // Match exact suffix or suffix with collision counter (e.g. _no_bg_2)
+    const re = new RegExp(`${suffix}(?:_\\d+)?$`, "i");
+    if (re.test(lower)) {
+      return stem.replace(re, "");
+    }
+  }
+  return stem;
+}
 
 export function getExtensionForFormat(format: OutputFormat): string {
-  switch (format) {
-    case "image/webp":
-      return "webp";
-    case "image/jpeg":
-      return "jpg";
-    case "image/png":
-    default:
-      return "png";
-  }
+  return getExtensionForMime(format);
 }
 
 export function buildOutputFilename(
   originalName: string,
-  format: OutputFormat,
-  usedNames?: Set<string>
+  format: ToolOutputMime,
+  usedNames?: Set<string>,
+  suffix = "_no_bg"
 ): string {
   const dotIndex = originalName.lastIndexOf(".");
-  const stem = dotIndex > 0 ? originalName.slice(0, dotIndex) : originalName;
-  const ext = getExtensionForFormat(format);
+  const rawStem = dotIndex > 0 ? originalName.slice(0, dotIndex) : originalName;
+  const cleanStem = stripKnownSuffix(rawStem) || rawStem;
+  const ext = getExtensionForMime(format);
 
-  let candidate = `${stem}_no_bg.${ext}`;
+  let candidate = `${cleanStem}${suffix}.${ext}`;
   if (!usedNames) {
     return candidate;
   }
 
   let counter = 2;
   while (usedNames.has(candidate.toLowerCase())) {
-    candidate = `${stem}_no_bg_${counter}.${ext}`;
+    candidate = `${cleanStem}${suffix}_${counter}.${ext}`;
     counter += 1;
   }
   usedNames.add(candidate.toLowerCase());
   return candidate;
 }
 
-export function resolveBlobFormat(
-  blob: Blob,
-  fallback: OutputFormat
-): OutputFormat {
-  if (
-    blob.type === "image/png" ||
-    blob.type === "image/webp" ||
-    blob.type === "image/jpeg"
-  ) {
-    return blob.type;
+export interface ZipExportEntry {
+  name: string;
+  blob: Blob;
+  format?: ToolOutputMime;
+  suffix?: string;
+}
+
+export async function createToolZip(
+  entries: ZipExportEntry[],
+  defaultSuffix = "_clearcut",
+  defaultFormat: ToolOutputMime = "image/png"
+): Promise<Blob> {
+  const zip = new JSZip();
+  const usedNames = new Set<string>();
+
+  for (const entry of entries) {
+    const actualFormat = resolveToolOutputMime(
+      entry.blob,
+      entry.format ?? defaultFormat
+    );
+    const filename = buildOutputFilename(
+      entry.name,
+      actualFormat,
+      usedNames,
+      entry.suffix ?? defaultSuffix
+    );
+    zip.file(filename, entry.blob);
   }
-  return fallback;
+
+  return zip.generateAsync({ type: "blob" });
 }
 
 export async function createResultsZip(
   jobs: ImageJob[],
   format: OutputFormat
 ): Promise<Blob> {
-  const zip = new JSZip();
-  const usedNames = new Set<string>();
-
+  const entries: ZipExportEntry[] = [];
   for (const job of jobs) {
     const blob = job.resultBlob ?? job.cutoutBlob;
     if (job.status !== "done" || !blob) continue;
-    const actualFormat = resolveBlobFormat(blob, format);
-    const filename = buildOutputFilename(job.name, actualFormat, usedNames);
-    zip.file(filename, blob);
+    entries.push({
+      name: job.name,
+      blob,
+      format: resolveBlobFormat(blob, format),
+      suffix: "_no_bg",
+    });
   }
-
-  return zip.generateAsync({ type: "blob" });
-}
-
-export function formatBytes(bytes: number): string {
-  if (bytes < 1024) return `${bytes} B`;
-  const kb = bytes / 1024;
-  if (kb < 1024) return `${kb.toFixed(1)} KB`;
-  const mb = kb / 1024;
-  return `${mb.toFixed(2)} MB`;
-}
-
-export function formatDuration(ms: number): string {
-  if (ms < 1000) return `${Math.round(ms)} ms`;
-  return `${(ms / 1000).toFixed(2)} s`;
+  return createToolZip(entries, "_no_bg", format);
 }

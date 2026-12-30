@@ -1,5 +1,5 @@
-import { StudioWorkspace } from "@/components/StudioWorkspace";
+import { ToolHubGrid } from "@/components/ToolHubGrid";
 
 export default function HomePage() {
-  return <StudioWorkspace />;
+  return <ToolHubGrid />;
 }

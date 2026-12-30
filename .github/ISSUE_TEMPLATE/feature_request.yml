@@ -1,0 +1,19 @@
+name: Feature request
+description: Suggest a new local-first tool or improvement for ClearCut
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: What would you like to add or improve?
+    validations:
+      required: true
+  - type: textarea
+    id: local_first
+    attributes:
+      label: Browser-side feasibility & license notes (optional)
+      placeholder: If this requires a library or AI model, please note whether it runs fully client-side and its license.
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional context
