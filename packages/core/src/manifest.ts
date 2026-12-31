@@ -363,7 +363,7 @@ export const TOOL_MANIFEST: readonly ManifestTool[] = [
     name: "OCR PDF",
     shortName: "OCR",
     category: "Optimize",
-    description: "Extract text from scanned PDFs/images locally using Tesseract.js.",
+    description: "Extract text from images (CLI v3.0) or scanned PDFs (browser) via Tesseract.js.",
     webRoute: "/pdf/ocr",
     cliCommand: "pdf ocr",
     defaultSuffix: "_ocr",

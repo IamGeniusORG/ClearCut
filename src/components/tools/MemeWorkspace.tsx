@@ -496,6 +496,7 @@ export function MemeWorkspace() {
           </div>
         }
       />
+      <h1 className="sr-only">{MEME_TOOL.name}</h1>
 
       <main className="cc-container py-6 sm:py-8">
         {errorMsg && (

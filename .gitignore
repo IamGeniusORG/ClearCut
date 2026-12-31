@@ -30,5 +30,8 @@ Thumbs.db
 /public/pdf.worker.min.mjs
 /public/qpdf.wasm
 
-# Compiled workspace package outputs
+# Compiled workspace package outputs & synced pack docs
 packages/*/dist/
+packages/cli/LICENSE
+packages/cli/THIRD_PARTY_NOTICES.md
+*.tgz

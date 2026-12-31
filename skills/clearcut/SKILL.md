@@ -2,7 +2,7 @@
 name: clearcut
 description: Process, compress, resize, convert, merge, split, rotate, watermark, crop, repair, encrypt, unlock, OCR, summarize, and extract local images and PDFs offline using ClearCut CLI (`clearcut`). Use when a user asks to merge or split PDFs, compress PDFs or SVGs, convert PDFs to/from Word, Excel, PowerPoint, or Markdown, password-protect or unlock PDFs, run OCR on images, or batch-process documents locally without uploading them.
 license: AGPL-3.0
-compatibility: Requires Node.js >= 20.9.0 and local shell access. Core tools run offline; OCR traineddata downloads once on first use unless --offline is set.
+compatibility: Requires Node.js >= 20.9.0 and local shell access. Core tools run offline; OCR traineddata downloads once on first use unless --offline is set (CLI v3.0.0 pdf ocr accepts image inputs only).
 metadata:
   author: IamGeniusORG
   homepage: https://clearcut-khaki.vercel.app/

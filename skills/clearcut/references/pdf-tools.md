@@ -38,7 +38,7 @@ All 24 Tier 1 PDF commands run locally via `clearcut pdf <tool> <inputs...> [opt
 | `pdf excel-to-pdf` | Local XLSX/CSV table rendering (landscape) | `.pdf` |
 | `pdf summarize` | Offline TF extractive summary (`--max-sentences 5`); opt-in BYO API via `--endpoint` + `--api-key-env` + `--model` | `_summary.md` |
 | `pdf translate` | Local extract by default; opt-in BYO API via `--endpoint` + `--api-key-env` + `--target <lang>` | `_translated_<lang>.txt` |
-| `pdf ocr` | `--lang eng` (v3.0.0 runs on image inputs directly; caches `.traineddata` in user cache dir) | `_ocr.txt` |
+| `pdf ocr` | `--lang eng` (**image inputs only** in v3.0.0; caches `.traineddata` in user cache dir; scanned PDFs stay on `/pdf/ocr` until v3.1.0) | `_ocr.txt` |
 | `pdf workflow` | Auto-merges multiple inputs; `--steps "rotate90,page-numbers,watermark,compress,protect"` | `_workflow.pdf` |
 
 ## Web / Planned v3.1+ PDF Tools (8)

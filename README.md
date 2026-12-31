@@ -54,8 +54,9 @@
 ## Why ClearCut?
 
 - **Private by architecture:** Images, PDFs, Office docs, and exported blobs stay strictly in tab memory (`blob:` URLs). Zero server uploads, zero accounts, zero tracking cookies.
-- **Two full suites, one header:** Switch smoothly between **`/image` (14 tools)** and **`/pdf` (32 tools)** (`/` redirects to `/image`).
-- **Dark & Light mode with circular reveal:** Hub pages (`/`, `/image`, `/pdf`) feature a Sun/Moon toggle with a smooth View Transition circular wipe and persistent `localStorage` preference carried automatically into every tool.
+- **Two full suites, one header:** Editorial showcase landing page at `/`, setup guide at `/get-started`, **`/image` (14 tools)**, and **`/pdf` (32 tools)**.
+- **CLI & universal Agent Skill (`v3.0.0`):** Standalone `clearcut-cli` (24 Tier 1 PDF commands + `image compress-svg`, zero native C++ deps) paired with `skills/clearcut/SKILL.md` (`npx skills add IamGeniusORG/ClearCut -g`) for Claude Code, Codex, Antigravity, and OpenCode.
+- **Dark & Light mode with circular reveal:** Hub and editorial pages (`/`, `/get-started`, `/image`, `/pdf`) feature a Sun/Moon toggle with a smooth View Transition circular wipe and persistent `localStorage` preference carried automatically into every tool.
 - **Zero-sleep Vercel architecture:** Static-first Next.js App Router build with lazy Web Workers and self-hosted WASM workers (`/pdf.worker.min.mjs`, `/qpdf.wasm`).
 
 ---
@@ -161,7 +162,9 @@ scripts/
 - **HTML to IMAGE / HTML to PDF:** Sanitized local snippets only; arbitrary external URLs require a server Playwright worker due to browser CORS.
 - **Sign PDF & Unlock PDF:** Sign is visual placement only (not X.509 certificate signing). Unlock requires the valid password (never cracks passwords).
 - **AI Summarizer / Translate PDF:** Offline extractive summary runs with zero network; LLM translation/summarization sends text **only** when you explicitly provide an HTTPS (or localhost) OpenAI-compatible endpoint & key.
-- **OCR PDF:** Tesseract.js downloads language traineddata on demand and caches it in IndexedDB.
+- **OCR PDF:** Tesseract.js downloads language traineddata on demand and caches it locally. In CLI v3.0.0, `pdf ocr` accepts **image inputs only** (`PNG`, `JPG`, `WebP`, `TIFF`); use `/pdf/ocr` in the browser for scanned PDF pages until v3.1.0.
+- **CLI & Agent Skill Node requirements:** `clearcut-cli` requires **Node.js `>= 20.9.0`**; `npx skills add` requires **Node.js `>= 22.20`**.
+- **`onnxruntime-web` pin:** Kept pinned at `1.21.0` to match `@imgly/background-removal@1.7.0` peer requirements.
 - **Known `npm audit` transitive advisories:** `@imgly/background-removal` → `zod` (pre-existing; never run `npm audit fix --force`) and `pptxgenjs` → `image-size` (only ever receives client-rendered JPEG data URLs).
 
 ---
