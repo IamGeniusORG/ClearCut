@@ -25,3 +25,7 @@ Thumbs.db
 
 # Generated archives
 *.zip
+
+# Copied runtime worker assets (synced via scripts/copy-pdf-worker.mjs)
+/public/pdf.worker.min.mjs
+/public/qpdf.wasm

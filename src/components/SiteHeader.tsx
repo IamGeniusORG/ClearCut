@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { ArrowLeft, History, ShieldCheck } from "lucide-react";
 import { ClearCutLogo } from "@/components/ClearCutLogo";
 import { useSession } from "@/components/SessionProvider";
+import { ThemeToggle } from "@/components/ThemeToggle";
 
 interface SiteHeaderProps {
   subtitle?: string;
@@ -43,7 +44,11 @@ export function SiteHeader({
 }: SiteHeaderProps) {
   const pathname = usePathname();
   const { history, historyDrawerOpen, setHistoryDrawerOpen } = useSession();
-  const isHome = pathname === "/";
+  const isPdfSuite = pathname === "/pdf" || pathname.startsWith("/pdf/");
+  const isHub = pathname === "/" || pathname === "/image" || pathname === "/pdf";
+  const homeHref = isPdfSuite ? "/pdf" : "/image";
+  const backHref = isPdfSuite ? "/pdf" : "/image";
+  const backLabel = isPdfSuite ? "Back to PDF tools" : "Back to tools";
 
   const handleHistory = () => {
     if (onHistoryClick) {
@@ -74,7 +79,7 @@ export function SiteHeader({
             </button>
           ) : (
             <Link
-              href="/"
+              href={homeHref}
               title="ClearCut Tool Hub"
               className="group shrink-0 rounded-xl text-left transition hover:opacity-90 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
             >
@@ -90,6 +95,32 @@ export function SiteHeader({
         </div>
 
         <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+          <nav
+            aria-label="Suite switcher"
+            className="inline-flex items-center rounded-lg border border-zinc-800 bg-zinc-900/80 p-0.5 text-[11px] font-semibold"
+          >
+            <Link
+              href="/image"
+              className={`rounded-md px-2 py-1 transition sm:px-2.5 ${
+                !isPdfSuite
+                  ? "bg-emerald-500 text-zinc-950"
+                  : "text-zinc-400 hover:text-white"
+              }`}
+            >
+              Image
+            </Link>
+            <Link
+              href="/pdf"
+              className={`rounded-md px-2 py-1 transition sm:px-2.5 ${
+                isPdfSuite
+                  ? "bg-emerald-500 text-zinc-950"
+                  : "text-zinc-400 hover:text-white"
+              }`}
+            >
+              PDF
+            </Link>
+          </nav>
+
           {desktopActions}
 
           {showPrivacyBadge && (
@@ -110,6 +141,8 @@ export function SiteHeader({
             <GitHubMark className="h-3.5 w-3.5" />
             <span className="hidden md:inline">GitHub</span>
           </a>
+
+          {isHub && <ThemeToggle />}
 
           <button
             type="button"
@@ -132,15 +165,15 @@ export function SiteHeader({
         </div>
       </div>
 
-      {!isHome && (
+      {!isHub && (
         <div className="border-t border-zinc-800/60 bg-zinc-950/70">
           <div className="cc-container flex items-center py-2">
             <Link
-              href="/"
+              href={backHref}
               className="group inline-flex items-center gap-1.5 rounded-lg border border-zinc-800 bg-zinc-900/80 px-3 py-1.5 text-xs font-medium text-zinc-200 transition hover:border-emerald-500/50 hover:bg-zinc-900 hover:text-emerald-300"
             >
               <ArrowLeft className="h-3.5 w-3.5 text-emerald-400 transition-transform group-hover:-translate-x-0.5" />
-              Back to tools
+              {backLabel}
             </Link>
           </div>
         </div>

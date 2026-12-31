@@ -17,6 +17,15 @@ ClearCut is licensed under the **GNU Affero General Public License v3.0 (AGPL-3.
 | [`ag-psd`](https://github.com/Agamnentzar/ag-psd) | `34.4.1` | **MIT** | Lazy worker-only flat-composite PSD decoder in `/convert-to-jpg` |
 | [`heic-decode`](https://github.com/catdad-experiments/heic-decode) | `2.1.0` | **ISC** | Lazy worker-only HEIC/HEIF wrapper around `libheif-js` |
 | [`libheif-js`](https://github.com/strukturag/libheif) *(transitive)* | `1.23.7` | **LGPL-3.0** | Single-threaded WASM fallback loaded **only** in `convert.worker.ts` when native browser HEIC decoding fails (Safari decodes natively without downloading this WASM) |
+| [`pdf-lib`](https://github.com/Hopding/pdf-lib) | `1.17.1` | **MIT** | Pure-JS client/worker PDF creation & manipulation for `/pdf/*` |
+| [`pdfjs-dist`](https://github.com/mozilla/pdf.js) | `5.4.624` | **Apache-2.0** | Client-side PDF rendering with self-hosted same-origin `/pdf.worker.min.mjs` |
+| [`@mssio/qpdf-wasm`](https://github.com/mssio/qpdf-wasm) | `1.1.0` | **Apache-2.0** | Unmodified qpdf 12.4.2 WASM loaded lazily from `/qpdf.wasm` for AES-256 protect, authorized unlock, lossless compression, and repair |
+| [`tesseract.js`](https://github.com/naptha/tesseract.js) | `7.0.0` | **Apache-2.0** | Lazy browser OCR engine for `/pdf/ocr` (traineddata fetched on demand and cached in IndexedDB) |
+| [`docx`](https://github.com/dolanmiu/docx) | `9.23.0` | **MIT** | Editable `.docx` generation in `/pdf/pdf-to-word` |
+| [`pptxgenjs`](https://github.com/gitbrent/PptxGenJS) | `4.0.1` | **MIT** | Widescreen `.pptx` generation in `/pdf/pdf-to-powerpoint` |
+| [`mammoth`](https://github.com/mwilliamson/mammoth.js) | `1.13.1` | **BSD-2-Clause** | `.docx` text extraction in `/pdf/word-to-pdf` |
+| [`write-excel-file`](https://gitlab.com/catamphetamine/write-excel-file) | `4.1.24` | **MIT** | Browser `.xlsx` export in `/pdf/pdf-to-excel` |
+| [`read-excel-file`](https://gitlab.com/catamphetamine/read-excel-file) | `9.3.35` | **MIT** | Browser `.xlsx` parsing in `/pdf/excel-to-pdf` |
 | [`lucide-react`](https://github.com/lucide-icons/lucide) | `^1.79.0` | **ISC** | Icon set |
 | [`next`](https://github.com/vercel/next.js), `react`, `react-dom`, `tailwindcss` | See `package.json` | **MIT** | App Router framework, UI runtime, and CSS engine |
 
