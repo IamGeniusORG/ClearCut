@@ -1,11 +1,11 @@
 {
   "name": "clearcut-cli",
-  "version": "3.0.0",
+  "version": "3.0.1",
   "description": "Local-first, offline-capable CLI for ClearCut's Tier 1 PDF and SVG tools — built for developers, scripts, and AI coding agents.",
   "license": "AGPL-3.0",
   "type": "module",
   "bin": {
-    "clearcut": "./dist/bin.js"
+    "clearcut": "dist/bin.js"
   },
   "files": [
     "dist",
@@ -15,7 +15,7 @@
   ],
   "repository": {
     "type": "git",
-    "url": "https://github.com/IamGeniusORG/ClearCut.git",
+    "url": "git+https://github.com/IamGeniusORG/ClearCut.git",
     "directory": "packages/cli"
   },
   "homepage": "https://clearcut-khaki.vercel.app/",
