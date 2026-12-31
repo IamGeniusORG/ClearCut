@@ -30,7 +30,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
     default: "ClearCut",
-    template: "%s — ClearCut",
+    template: "ClearCut",
   },
   description:
     "Drop. Edit. Done. Fast, browser-based bulk image tools — remove backgrounds, compress, resize, crop, convert, upscale, blur faces, and more with no server uploads.",

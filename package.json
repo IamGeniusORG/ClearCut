@@ -55,6 +55,7 @@
     "typescript": "^6.0.3"
   },
   "overrides": {
+    "image-size": "^2.4.0",
     "svgo": {
       "css-select": "^7.0.0",
       "css-what": "^8.1.0",

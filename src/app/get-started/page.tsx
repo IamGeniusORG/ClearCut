@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { GetStartedClient } from "@/components/landing/GetStartedClient";
 
 export const metadata: Metadata = {
-  title: "Get started",
+  title: { absolute: "ClearCut" },
   description:
     "Set up ClearCut in your browser, terminal, or coding agent (Claude Code, Codex, Antigravity, OpenCode). Zero uploads, zero accounts.",
 };

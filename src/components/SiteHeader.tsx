@@ -45,8 +45,10 @@ export function SiteHeader({
   const pathname = usePathname();
   const { history, historyDrawerOpen, setHistoryDrawerOpen } = useSession();
   const isPdfSuite = pathname === "/pdf" || pathname.startsWith("/pdf/");
-  const isHub = pathname === "/" || pathname === "/image" || pathname === "/pdf";
-  const homeHref = isPdfSuite ? "/pdf" : "/image";
+  const isImageHub = pathname === "/image";
+  const isPdfHub = pathname === "/pdf";
+  const isHub = pathname === "/" || isImageHub || isPdfHub;
+  const homeHref = "/";
   const backHref = isPdfSuite ? "/pdf" : "/image";
   const backLabel = isPdfSuite ? "Back to PDF tools" : "Back to tools";
 
@@ -100,9 +102,20 @@ export function SiteHeader({
             className="inline-flex items-center rounded-lg border border-zinc-800 bg-zinc-900/80 p-0.5 text-[11px] font-semibold"
           >
             <Link
+              href="/"
+              title="Back to ClearCut landing page"
+              className={`hidden rounded-md px-2.5 py-1 transition sm:inline-flex ${
+                pathname === "/"
+                  ? "bg-emerald-500 text-zinc-950"
+                  : "text-zinc-400 hover:text-white"
+              }`}
+            >
+              Home
+            </Link>
+            <Link
               href="/image"
               className={`rounded-md px-2 py-1 transition sm:px-2.5 ${
-                !isPdfSuite
+                !isPdfSuite && pathname !== "/"
                   ? "bg-emerald-500 text-zinc-950"
                   : "text-zinc-400 hover:text-white"
               }`}
@@ -164,6 +177,20 @@ export function SiteHeader({
           </button>
         </div>
       </div>
+
+      {isHub && pathname !== "/" && (
+        <div className="border-t border-zinc-800/60 bg-zinc-950/70 sm:hidden">
+          <div className="cc-container flex items-center py-1.5">
+            <Link
+              href="/"
+              className="group inline-flex items-center gap-1.5 rounded-lg border border-zinc-800 bg-zinc-900/80 px-2.5 py-1 text-[11px] font-medium text-zinc-200 transition hover:border-emerald-500/50 hover:text-emerald-300"
+            >
+              <ArrowLeft className="h-3 w-3 text-emerald-400" />
+              Back to home
+            </Link>
+          </div>
+        </div>
+      )}
 
       {!isHub && (
         <div className="border-t border-zinc-800/60 bg-zinc-950/70">

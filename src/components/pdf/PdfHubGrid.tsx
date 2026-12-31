@@ -218,29 +218,14 @@ export function PdfHubGrid() {
               className="h-1.5 w-1.5 rounded-full bg-emerald-400"
               aria-hidden="true"
             />
-            {shippedTools.length} PDF Tools · Local-First · Zero Uploads
+            Private • Local-First • In-Browser
           </div>
           <h1 className="text-2xl font-bold tracking-tight text-white sm:text-4xl">
             Drop. <span className="text-emerald-400">Organize.</span> Done.
           </h1>
-          <p className="mx-auto mt-1.5 max-w-3xl text-balance text-xs text-zinc-400 sm:text-sm">
-            Fast, browser-based PDF tools powered by{" "}
-            <span className="whitespace-nowrap font-mono text-zinc-300">
-              pdf-lib
-            </span>
-            ,{" "}
-            <span className="whitespace-nowrap font-mono text-zinc-300">
-              PDF.js
-            </span>
-            ,{" "}
-            <span className="whitespace-nowrap font-mono text-zinc-300">
-              qpdf WASM
-            </span>
-            , and{" "}
-            <span className="whitespace-nowrap font-mono text-zinc-300">
-              Tesseract.js
-            </span>
-            . Your documents stay on your device.
+          <p className="mx-auto mt-1.5 max-w-2xl text-balance text-xs text-zinc-400 sm:text-sm">
+            Fast, browser-based PDF tools for everyday workflows. Private by
+            design — no uploads, no sign-ups.
           </p>
 
           <div className="mt-4 flex flex-wrap items-center justify-center gap-1.5">

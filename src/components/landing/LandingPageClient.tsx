@@ -11,19 +11,16 @@ import {
   Sparkles,
   Terminal,
 } from "lucide-react";
-import { getManifestStats } from "@clearcut/core";
+import { getManifestStats, TOOL_MANIFEST } from "@clearcut/core";
 import { CopyButton } from "@/components/landing/CopyButton";
-import { InteractiveDemos } from "@/components/landing/InteractiveDemos";
 import { LandingFooter } from "@/components/landing/LandingFooter";
 import { LandingHeader } from "@/components/landing/LandingHeader";
-import { ToolExplorer } from "@/components/landing/ToolExplorer";
 
 const RAIL_SECTIONS = [
   { id: "setup", label: "Set up ClearCut" },
-  { id: "demo", label: "Agent in action" },
   { id: "how-it-works", label: "How it works" },
   { id: "workflows", label: "Workflows" },
-  { id: "tools", label: "All 46 Tools" },
+  { id: "tools", label: "Tools" },
   { id: "privacy", label: "Privacy & Limits" },
 ] as const;
 
@@ -293,26 +290,7 @@ export function LandingPageClient() {
               </div>
             </section>
 
-            {/* 3. Interactive Agent Demo Showcase */}
-            <section id="demo" className="scroll-mt-24 border-t border-zinc-800/70 py-16">
-              <div className="mb-8">
-                <p className="font-mono text-xs font-medium tracking-wider text-emerald-400 uppercase">
-                  Agent in action
-                </p>
-                <h2 className="font-editorial mt-2 text-3xl font-medium tracking-tight text-white sm:text-4xl">
-                  Paste a file. Ask in plain English.
-                </h2>
-                <p className="mt-2 max-w-2xl text-sm text-zinc-400">
-                  See how a coding agent uses the <code className="font-mono text-zinc-200">clearcut</code> skill to
-                  summarize PDFs, compress files losslessly, split page ranges, and optimize SVGs locally —
-                  with zero cloud uploads.
-                </p>
-              </div>
-
-              <InteractiveDemos />
-            </section>
-
-            {/* 4. 3-Step Walkthrough */}
+            {/* 3. 3-Step Walkthrough */}
             <section id="how-it-works" className="scroll-mt-24 border-t border-zinc-800/70 py-16">
               <div className="mb-8">
                 <p className="font-mono text-xs font-medium tracking-wider text-emerald-400 uppercase">
@@ -409,17 +387,78 @@ export function LandingPageClient() {
               </div>
             </section>
 
-            {/* 6. Searchable 46-Tool Explorer */}
+            {/* 5. Minimalistic Tools Overview (titles only — full interactive grids live on /image and /pdf) */}
             <section id="tools" className="scroll-mt-24 border-t border-zinc-800/70 py-16">
-              <div className="mb-8">
-                <p className="font-mono text-xs font-medium tracking-wider text-emerald-400 uppercase">
-                  Complete inventory
+              <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+                <div>
+                  <p className="font-mono text-xs font-medium tracking-wider text-emerald-400 uppercase">
+                    Suite overview
+                  </p>
+                  <h2 className="font-editorial mt-2 text-3xl font-medium tracking-tight text-white sm:text-4xl">
+                    46 tools across two clean hubs.
+                  </h2>
+                </div>
+                <p className="text-xs text-zinc-400">
+                  Developers: inspect the full manifest via <code className="font-mono text-zinc-300">clearcut list --json</code> or the Agent Skill.
                 </p>
-                <h2 className="font-editorial mt-2 text-3xl font-medium tracking-tight text-white sm:text-4xl">
-                  Every tool, one manifest.
-                </h2>
               </div>
-              <ToolExplorer />
+
+              <div className="grid gap-5 lg:grid-cols-2">
+                {[
+                  {
+                    suite: "image" as const,
+                    title: "Image Suite",
+                    count: stats.image,
+                    href: "/image",
+                    cta: "Open Image Suite",
+                  },
+                  {
+                    suite: "pdf" as const,
+                    title: "PDF Suite",
+                    count: stats.pdf,
+                    href: "/pdf",
+                    cta: "Open PDF Suite",
+                  },
+                ].map((group) => {
+                  const items = TOOL_MANIFEST.filter((t) => t.suite === group.suite);
+                  return (
+                    <div
+                      key={group.suite}
+                      className="flex flex-col justify-between rounded-2xl border border-zinc-800/80 bg-zinc-900/40 p-6"
+                    >
+                      <div>
+                        <div className="flex items-center justify-between gap-3">
+                          <h3 className="text-base font-semibold text-white">
+                            {group.title}{" "}
+                            <span className="font-mono text-xs font-normal text-zinc-400">
+                              ({group.count})
+                            </span>
+                          </h3>
+                          <Link
+                            href={group.href}
+                            className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-400 transition hover:text-emerald-300"
+                          >
+                            {group.cta}
+                            <ArrowRight className="h-3.5 w-3.5" />
+                          </Link>
+                        </div>
+
+                        <div className="mt-4 flex flex-wrap gap-1.5">
+                          {items.map((tool) => (
+                            <Link
+                              key={tool.id}
+                              href={tool.webRoute}
+                              className="rounded-lg border border-zinc-800 bg-zinc-950/90 px-2.5 py-1 text-xs text-zinc-300 transition hover:border-emerald-500/50 hover:text-white"
+                            >
+                              {tool.name}
+                            </Link>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
             </section>
 
             {/* 7. Privacy, Trust & Choose Your Path */}
