@@ -87,15 +87,40 @@ All 14 tools share in-memory **Session History**, drag-and-drop and `Ctrl+V` / `
 
 Compact tapered desktop hub (`6 + 6 + 6 + 6 + 5 + 3`) with dedicated Open Graph cards and zero dead links.
 
-| Category | Tools & Routes |
-| :--- | :--- |
-| **Organize PDF** | **Merge PDF** (`/pdf/merge`), **Split PDF** (`/pdf/split`), **Organize PDF** (`/pdf/organize`) |
-| **Optimize PDF** | **Compress PDF** (`/pdf/compress` — lossless qpdf + raster), **Repair PDF** (`/pdf/repair`), **OCR PDF** (`/pdf/ocr` — lazy Tesseract.js), **PDF to PDF/A** (`/pdf/pdf-to-pdfa`) |
-| **Edit PDF** | **Rotate PDF** (`/pdf/rotate`), **Page numbers** (`/pdf/page-numbers`), **Watermark PDF** (`/pdf/watermark`), **Crop PDF** (`/pdf/crop`), **Sign PDF** (`/pdf/sign`), **Edit PDF** (`/pdf/edit`), **PDF Forms** (`/pdf/forms`), **Compare PDF** (`/pdf/compare`) |
-| **Convert PDF** | **JPG to PDF** (`/pdf/jpg-to-pdf`), **PDF to JPG** (`/pdf/pdf-to-jpg`), **Scan to PDF** (`/pdf/scan`), **HTML to PDF** (`/pdf/html-to-pdf`), **PDF to Word** (`/pdf/pdf-to-word`), **PDF to PowerPoint** (`/pdf/pdf-to-powerpoint`), **PDF to Excel** (`/pdf/pdf-to-excel`), **Word to PDF** (`/pdf/word-to-pdf`), **PowerPoint to PDF** (`/pdf/powerpoint-to-pdf`), **Excel to PDF** (`/pdf/excel-to-pdf`) |
-| **PDF Security** | **Protect PDF** (`/pdf/protect` — AES-256/128 via qpdf), **Unlock PDF** (`/pdf/unlock` — valid password required), **Redact PDF** (`/pdf/redact` — true raster flattening + metadata strip) |
-| **PDF Intelligence** | **PDF to Markdown** (`/pdf/pdf-to-markdown`), **AI Summarizer** (`/pdf/summarizer` — offline extractive + optional BYO key), **Translate PDF** (`/pdf/translate` — local extract + optional BYO key) |
-| **Workflows** | **Create a workflow** (`/pdf/workflows` — auto-merge + chained local pipeline) |
+| Tool | Route | Category | Highlights | Suffix |
+| :--- | :--- | :--- | :--- | :--- |
+| **Merge PDF** | `/pdf/merge` | Organize | Combine multiple PDFs in custom drag-and-drop order | `_merged` |
+| **Split PDF** | `/pdf/split` | Organize | Split by ranges, fixed intervals, or extract all into a ZIP | `_split` / `_part_N` / `_pN` / `.zip` |
+| **Organize PDF** | `/pdf/organize` | Organize | Reorder, rotate, duplicate, or delete pages with live thumbnails | `_organized` |
+| **Compress PDF** | `/pdf/compress` | Optimize | Lossless `qpdf` object-stream cleanup or raster DPI/quality presets | `_compressed` |
+| **Repair PDF** | `/pdf/repair` | Optimize | Best-effort `qpdf` + `pdf-lib` xref recovery and re-parsing | `_repaired` |
+| **OCR PDF** | `/pdf/ocr` | Optimize | Searchable PDF text recognition via lazy **Tesseract.js** WASM | `_ocr` |
+| **PDF to PDF/A** | `/pdf/pdf-to-pdfa` | Optimize | PDF/A metadata prep & `qpdf` linearization (see archival caveat) | `_pdfa` |
+| **Rotate PDF** | `/pdf/rotate` | Edit | Rotate all, odd, even, or selected pages by 90°, 180°, or 270° | `_rotated` |
+| **Page numbers** | `/pdf/page-numbers` | Edit | Customizable numbering positions, ranges, and formats | `_numbered` |
+| **Watermark PDF** | `/pdf/watermark` | Edit | Text or image overlays with opacity, rotation, and page scope | `_watermarked` |
+| **Crop PDF** | `/pdf/crop` | Edit | Visual CropBox/MediaBox margins on one page or all pages | `_cropped` |
+| **Sign PDF** | `/pdf/sign` | Edit | Draw, type, or upload visual signatures placed on any page | `_signed` |
+| **Edit PDF** | `/pdf/edit` | Edit | Add text, images, vector shapes, and freehand annotations | `_edited` |
+| **PDF Forms** | `/pdf/forms` | Edit | Fill AcroForm fields, add inputs/checkboxes, optional flatten | `_filled` |
+| **Compare PDF** | `/pdf/compare` | Edit | Side-by-side visual page compare with extracted text diff | `—` *(view-only)* |
+| **JPG to PDF** | `/pdf/jpg-to-pdf` | Convert | JPG/PNG/WebP → PDF with page size, orientation, and margins | `_images` |
+| **PDF to JPG** | `/pdf/pdf-to-jpg` | Convert | Render pages to JPG/PNG at chosen DPI + ZIP export | `_page_NN` / `_pages.zip` |
+| **Scan to PDF** | `/pdf/scan` | Convert | Camera/image capture with B&W, grayscale, or color filters | `clearcut_scan.pdf` |
+| **HTML to PDF** | `/pdf/html-to-pdf` | Convert | Sanitized local HTML/CSS snippets, `sandbox=""` preview | `clearcut_html.pdf` |
+| **PDF to Word** | `/pdf/pdf-to-word` | Convert | Extract PDF text/headings into editable DOCX (`docx`) | `.docx` |
+| **PDF to PowerPoint** | `/pdf/pdf-to-powerpoint` | Convert | Export PDF pages as visual slide decks (`pptxgenjs`) | `.pptx` |
+| **PDF to Excel** | `/pdf/pdf-to-excel` | Convert | Extract tabular rows into XLSX (`write-excel-file`) or CSV | `.xlsx` / `.csv` |
+| **Word to PDF** | `/pdf/word-to-pdf` | Convert | Local DOCX → PDF rendering via `mammoth` + `pdf-lib` | `.pdf` |
+| **PowerPoint to PDF** | `/pdf/powerpoint-to-pdf` | Convert | Local PPTX slide outline → PDF via `jszip` + `pdf-lib` | `.pdf` |
+| **Excel to PDF** | `/pdf/excel-to-pdf` | Convert | Paginated XLSX/CSV tables → PDF (`read-excel-file` + `pdf-lib`) | `.pdf` |
+| **Protect PDF** | `/pdf/protect` | Security | AES-256 / AES-128 password encryption via `qpdf` WASM | `_protected` |
+| **Unlock PDF** | `/pdf/unlock` | Security | Remove restrictions with the valid password (`qpdf` WASM) | `_unlocked` |
+| **Redact PDF** | `/pdf/redact` | Security | Permanent raster flattening + metadata strip on redacted pages | `_redacted` |
+| **PDF to Markdown** | `/pdf/pdf-to-markdown` | Intelligence | Extract headings, paragraphs, and links to clean Markdown | `.md` |
+| **AI Summarizer** | `/pdf/summarizer` | Intelligence | Offline extractive summary + optional BYO HTTPS/localhost API | `_summary.md` |
+| **Translate PDF** | `/pdf/translate` | Intelligence | Local text extract + optional BYO HTTPS/localhost API | `_translated_<lang>.txt` |
+| **Create a workflow** | `/pdf/workflows` | Workflows | Auto-merge + chained rotate, page #, watermark, compress, protect | `_workflow` |
 
 ---
 
