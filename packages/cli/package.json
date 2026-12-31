@@ -1,0 +1,41 @@
+{
+  "name": "clearcut-cli",
+  "version": "3.0.0",
+  "description": "Local-first, offline-capable CLI for ClearCut's Tier 1 PDF and SVG tools — built for developers, scripts, and AI coding agents.",
+  "license": "AGPL-3.0",
+  "type": "module",
+  "bin": {
+    "clearcut": "./dist/bin.js"
+  },
+  "files": [
+    "dist",
+    "LICENSE",
+    "THIRD_PARTY_NOTICES.md",
+    "README.md"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/IamGeniusORG/ClearCut.git",
+    "directory": "packages/cli"
+  },
+  "homepage": "https://clearcut-khaki.vercel.app/",
+  "engines": {
+    "node": ">=20.9.0"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json && node scripts/prepare-pack.mjs",
+    "prepack": "node scripts/prepare-pack.mjs"
+  },
+  "dependencies": {
+    "@mssio/qpdf-wasm": "1.1.0",
+    "docx": "9.23.0",
+    "jszip": "^3.10.2",
+    "mammoth": "1.13.1",
+    "pdf-lib": "1.17.1",
+    "pdfjs-dist": "5.4.624",
+    "read-excel-file": "9.3.35",
+    "svgo": "^4.1.0",
+    "tesseract.js": "7.0.0",
+    "write-excel-file": "4.1.24"
+  }
+}

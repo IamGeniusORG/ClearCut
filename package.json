@@ -1,14 +1,18 @@
 {
   "name": "clearcut",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "private": true,
-  "description": "Local-first 46-tool Image & PDF suite (14 Image tools + 32 PDF tools) powered by Web Workers, WebGPU/WASM, pdf-lib, PDF.js, qpdf, and Tesseract.js.",
+  "description": "Local-first 46-tool Image & PDF suite (14 Image tools + 32 PDF tools) with web app, standalone CLI, and open Agent Skill.",
   "scripts": {
     "postinstall": "node scripts/copy-pdf-worker.mjs",
     "predev": "node scripts/copy-pdf-worker.mjs",
-    "prebuild": "node scripts/copy-pdf-worker.mjs",
+    "prebuild": "node scripts/copy-pdf-worker.mjs && tsc -p packages/core/tsconfig.json",
     "dev": "next dev",
     "build": "next build",
+    "build:core": "tsc -p packages/core/tsconfig.json",
+    "build:cli": "tsc -p packages/core/tsconfig.json && tsc -p packages/cli/tsconfig.json && node packages/cli/scripts/prepare-pack.mjs",
+    "test:cli": "node packages/cli/test/cli.test.mjs",
+    "verify:manifest": "node scripts/verify-manifest.mjs",
     "start": "next start",
     "lint": "eslint ."
   },

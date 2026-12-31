@@ -19,7 +19,8 @@
       }
     ],
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": ["./src/*"],
+      "@clearcut/core": ["./packages/core/dist/index.js"]
     }
   },
   "include": [

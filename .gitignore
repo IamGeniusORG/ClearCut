@@ -29,3 +29,9 @@ Thumbs.db
 # Copied runtime worker assets (synced via scripts/copy-pdf-worker.mjs)
 /public/pdf.worker.min.mjs
 /public/qpdf.wasm
+
+# Compiled workspace package outputs & synced pack docs
+packages/*/dist/
+packages/cli/LICENSE
+packages/cli/THIRD_PARTY_NOTICES.md
+*.tgz

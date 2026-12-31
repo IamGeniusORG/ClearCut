@@ -2,7 +2,17 @@
 
 All notable changes to ClearCut are documented in this file. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [3.0.0] — Pending release tag
+
+### Added — Dual-Audience Foundation, Standalone CLI & Universal Agent Skill
+- **`@clearcut/core` (`packages/core/`):** Zero-dependency runtime-agnostic `TOOL_MANIFEST` covering all **46 tools** (`14` Image + `32` PDF), adapter interfaces (`drivers.ts`), suffix/URL/error helpers (`safety.ts`), and `range-parser.ts`.
+- **`clearcut-cli` (`packages/cli/`):** Standalone npm package bundling `@clearcut/core` into `dist/core/` (`prepare-pack.mjs`), shipping **24 Tier 1 PDF commands** + **`image compress-svg`**, `info`, and `list --json` with zero native C++ deps, atomic writes, `--dry-run`, `--offline`, `--password-env` / `--password-stdin`, strict `--json` stdout, and exit codes `0`–`5`. *(Note: CLI v3.0.0 `pdf ocr` accepts image inputs only; scanned PDF rasterization arrives in v3.1.0.)*
+- **Universal Agent Skill (`skills/clearcut/`):** Pure Markdown `SKILL.md` (`57` lines, `agentskills.io` spec) + `references/` (`pdf-tools.md`, `image-tools.md`, `workflows.md`, `caveats.md`) compatible with Claude Code, Codex, Antigravity, and OpenCode (`npx skills add IamGeniusORG/ClearCut -g`).
+- **Editorial Landing Page (`/`) & `/get-started`:** Replaced `/` redirect with a static `Newsreader` serif editorial page featuring dark/light parity via `ThemeToggle`, sticky scroll-spy rail, copyable `npx skills add` install bar, 2-column setup fork (agent prompt + `PowerShell`/`macOS`/`Linux` tabs), realistic pasted-file **Agent in Action** demos (**PDF Summary**, **Compress PDF / Image**, **Page-Range Splitter**, **SVG Optimizer**, **CLI JSON Output**), searchable 46-tool explorer, and a 3-column `/get-started` guide with `<details>` accordions and `Copy section as Markdown` pills (`102` total static routes).
+- **CI & Verification:** Added `scripts/verify-manifest.mjs`, promoted CLI golden fixture suite to `packages/cli/test/cli.test.mjs` (`test:cli`), and wired `build:core`, `build:cli`, `verify:manifest`, and `test:cli` into `.github/workflows/ci.yml`.
+- **Accessibility:** Added semantic `<h1 className="sr-only">` titles on `/meme` and `/html-to-image`.
+
+## [2.1.0] — Merged via PR #12 & PR #13
 
 ### Added — PDF Suite (32 Tools), Route Split & Dark/Light Mode
 - **Complete 32-tool PDF Suite (`/pdf/*`)** across 4 phases with dedicated Open Graph cards (`101` total static routes):

@@ -40,3 +40,9 @@ Models below are fetched directly from Hugging Face **only** when the user runs 
 | **`migan_pipeline_v2.onnx`** *(Picsart AI Research MI-GAN)* | `/remove-watermark` | [`andraniksargsyan/migan`](https://huggingface.co/andraniksargsyan/migan) @ `1538c135034b8cfe7a8472f34d09c8a5a45b17a7` *(Places2-trained research dataset terms noted upstream)* | `6f1f3530a1a2324b19752018ce756088b07973cda8d7d890034ace5c8a48c40b` | `28,079,181` B (~26.8 MB) | **MIT** |
 
 > Camera RAW (`DNG`/`CR2`/`NEF`/`ARW`) decoding is intentionally deferred — `libraw-wasm` is not included.
+
+## CLI & Workspace Packages (`packages/core`, `packages/cli`)
+
+- **`@clearcut/core`** (`AGPL-3.0`): Zero runtime dependencies; bundled directly into `clearcut-cli`'s `dist/core/` on build/prepack.
+- **`clearcut-cli`** (`AGPL-3.0`): Adds zero new third-party dependencies beyond the audited libraries listed above (`@mssio/qpdf-wasm`, `docx`, `jszip`, `mammoth`, `pdf-lib`, `pdfjs-dist`, `read-excel-file`, `svgo`, `tesseract.js`, `write-excel-file`). Root `LICENSE` and `THIRD_PARTY_NOTICES.md` are synced into the published tarball during `prepack`.
+- **`onnxruntime-web` pin:** Kept pinned at `1.21.0` to match `@imgly/background-removal@1.7.0` peer requirements.
