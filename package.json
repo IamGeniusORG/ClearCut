@@ -6,9 +6,12 @@
   "scripts": {
     "postinstall": "node scripts/copy-pdf-worker.mjs",
     "predev": "node scripts/copy-pdf-worker.mjs",
-    "prebuild": "node scripts/copy-pdf-worker.mjs",
+    "prebuild": "node scripts/copy-pdf-worker.mjs && tsc -p packages/core/tsconfig.json",
     "dev": "next dev",
     "build": "next build",
+    "build:core": "tsc -p packages/core/tsconfig.json",
+    "build:cli": "tsc -p packages/core/tsconfig.json && tsc -p packages/cli/tsconfig.json",
+    "verify:manifest": "node scripts/verify-manifest.mjs",
     "start": "next start",
     "lint": "eslint ."
   },

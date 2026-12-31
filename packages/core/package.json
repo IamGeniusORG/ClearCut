@@ -1,0 +1,31 @@
+{
+  "name": "@clearcut/core",
+  "version": "3.0.0",
+  "description": "Runtime-agnostic core manifest, adapter contracts, and safety helpers for ClearCut's 46-tool Image & PDF suite.",
+  "license": "AGPL-3.0",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "LICENSE"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/IamGeniusORG/ClearCut.git",
+    "directory": "packages/core"
+  },
+  "homepage": "https://clearcut-khaki.vercel.app/",
+  "engines": {
+    "node": ">=20.9.0"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json"
+  }
+}
