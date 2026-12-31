@@ -52,6 +52,7 @@ export type ToolIconKey =
 
 export interface ToolDefinition {
   id: ToolId;
+  suite?: "image" | "pdf";
   slug: string;
   name: string;
   shortName: string;

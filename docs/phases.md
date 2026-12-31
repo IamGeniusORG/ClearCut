@@ -32,3 +32,16 @@
 - [x] All **13/13 active tools** registered in `tools-registry.ts` with dedicated `opengraph-image.tsx` cards (added `/compress`, `/resize`, `/rotate`, `/watermark`, `/upscale`, `/blur-face`)
 - [x] Mobile/Safari polish: 16 MP canvas-size warnings in `EditorWorkspace` & `MemeWorkspace`, footer links to License / Third-Party Notices / Privacy & Security
 - [x] Open-source launch kit: canonical **AGPL-3.0** `LICENSE`, `THIRD_PARTY_NOTICES.md`, `CONTRIBUTING.md`, `SECURITY.md`, `.github/` issue & PR templates, finalized `README.md` with accurate `IamGeniusORG/ClearCut` clone URL
+
+## Phase 5 — Post-Launch Polish & Remove Watermark (Complete — Merged on `main`)
+- [x] **Remove watermark** (`/remove-watermark`) — pinned `migan_pipeline_v2.onnx` (MIT, 26.8 MB cached once) + Fast Inpaint / Seamless Heal / De-blend Overlay, zoom (`1×–3×`), keyboard shortcuts (`B`/`R`/`E`/`[`/`]`/`Ctrl+Z`/`Ctrl+Shift+Z`)
+- [x] Zoomable `CompareSlider` (`1×`/`2×`/`4×`), GIF timeline helpers (Duplicate, Reverse, total duration), SVG main-thread decode fixes for `/watermark` & `/convert-to-jpg`, WASM thread cap + tensor `.dispose()` hardening
+- [x] Formalized header/hero branding, Dependabot security overrides (`css-select@7.0.0`, `css-what@8.1.0`, `domutils@4.1.2`), released `v2.0.0`
+
+## PDF Suite Expansion (Scaffolded — Ready for PDF Phase 1)
+- [x] Scaffolded `src/lib/pdf-ops/types.ts`, `src/lib/pdf-ops/index.ts`, `src/lib/pdf-tools-registry.ts` (all 31 iLovePDF tools + Workflows cataloged as `PLANNED_PDF_TOOLS`), and optional `suite?: "image" | "pdf"` field on `ToolDefinition`
+- [x] Authored complete blueprint in [`docs/pdf-suite-roadmap.md`](pdf-suite-roadmap.md) (no dead links or placeholder cards exposed on `/`)
+
+
+## Backlog / Next Discussion
+- [ ] **Futuristic Showcase Landing Page (`/`)** — Design a sleek showcase landing page at `/` demonstrating ClearCut's 14 Image Suite + 32 PDF Suite tools (keep reminding user until tackled; currently `/` redirects to `/image`).

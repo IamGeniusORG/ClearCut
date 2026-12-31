@@ -4,13 +4,102 @@
   color-scheme: dark;
 }
 
+/* Circular reveal transition matching the theme toggle wipe */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  z-index: 9999;
+}
+
+/* Light mode semantic palette override across Image Suite, PDF Suite & all 46 tool routes */
+html[data-theme="light"] {
+  color-scheme: light;
+  --color-zinc-950: #ffffff;
+  --color-zinc-900: #f4f4f5;
+  --color-zinc-800: #e4e4e7;
+  --color-zinc-700: #d4d4d8;
+  --color-zinc-600: #a1a1aa;
+  --color-zinc-500: #71717a;
+  --color-zinc-400: #52525b;
+  --color-zinc-300: #3f3f46;
+  --color-zinc-200: #27272a;
+  --color-zinc-100: #18181b;
+  --color-zinc-50: #09090b;
+
+  /* Deepen light-text accents slightly for crisp WCAG contrast on white surfaces */
+  --color-emerald-200: #065f46;
+  --color-emerald-300: #047857;
+  --color-emerald-400: #059669;
+  --color-emerald-500: #059669;
+  --color-teal-300: #0f766e;
+  --color-sky-300: #0369a1;
+  --color-cyan-300: #0e7490;
+  --color-amber-200: #92400e;
+  --color-amber-300: #b45309;
+  --color-orange-300: #c2410c;
+  --color-rose-200: #9f1239;
+  --color-rose-300: #be123c;
+  --color-rose-400: #e11d48;
+  --color-violet-300: #6d28d9;
+  --color-lime-300: #4d7c0f;
+}
+
 html,
 body {
   overflow-x: clip;
-  background-color: #09090b;
-  color: #fafafa;
+  background-color: var(--color-zinc-950);
+  color: var(--color-zinc-100);
   font-family: var(--font-sans), ui-sans-serif, system-ui, -apple-system, sans-serif;
   -webkit-font-smoothing: antialiased;
+}
+
+/* Light-mode text contrast for headings & secondary buttons (leaves canvas/iframe/img white untouched) */
+html[data-theme="light"] .text-white {
+  color: #09090b;
+}
+
+html[data-theme="light"] .text-zinc-950 {
+  color: #ffffff;
+}
+
+html[data-theme="light"] button.bg-white,
+html[data-theme="light"] a.bg-white {
+  background-color: #09090b;
+  color: #ffffff;
+}
+
+html[data-theme="light"] button.bg-white:hover,
+html[data-theme="light"] a.bg-white:hover {
+  background-color: #27272a;
+}
+
+html[data-theme="light"] .hover\:text-white:hover {
+  color: #09090b;
+}
+
+html[data-theme="light"] .group:hover .group-hover\:text-emerald-300 {
+  color: #047857;
+}
+
+/* Keep the theme toggle tooltip crisp dark charcoal in light mode (matches reference video) */
+html[data-theme="light"] .cc-theme-tooltip {
+  background-color: #18181b;
+  border-color: #27272a;
+  color: #fafafa;
+}
+
+/* Subtle light-mode drop shadow on cards for clean elevation */
+html[data-theme="light"] .border-zinc-800\/80,
+html[data-theme="light"] .border-zinc-800\/70 {
+  box-shadow: 0 1px 2px rgba(9, 9, 11, 0.04);
 }
 
 .cc-container {
@@ -64,6 +153,15 @@ body {
     -8px 0;
 }
 
+html[data-theme="light"] .checkerboard {
+  background-color: #f4f4f5;
+  background-image:
+    linear-gradient(45deg, #e4e4e7 25%, transparent 25%),
+    linear-gradient(-45deg, #e4e4e7 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #e4e4e7 75%),
+    linear-gradient(-45deg, transparent 75%, #e4e4e7 75%);
+}
+
 /* Custom thin scrollbars */
 ::-webkit-scrollbar {
   width: 8px;
@@ -71,14 +169,14 @@ body {
 }
 
 ::-webkit-scrollbar-track {
-  background: #09090b;
+  background: var(--color-zinc-950);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #27272a;
+  background: var(--color-zinc-800);
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #3f3f46;
+  background: var(--color-zinc-700);
 }
