@@ -1,10 +1,10 @@
 # clearcut-cli
 
-Local-first, offline-capable CLI for **ClearCut**'s Tier 1 PDF and SVG tools — built for developers, scripts, and AI coding agents.
+Local-first, offline-capable CLI for **ClearCut**'s 36 local PDF and Image tools — built for developers, scripts, and AI coding agents.
 
 - **License:** GNU AGPL-3.0
-- **Node.js:** `>= 20.9.0` (zero native C++ deps; `@clearcut/core` is bundled inside `dist/core/`)
-- **OCR note:** In v3.0.0, `clearcut pdf ocr` accepts **image inputs only** (`PNG`, `JPG`, `WebP`, `TIFF`). For scanned multi-page PDFs, use `https://clearcut-khaki.vercel.app/pdf/ocr` until v3.1.0.
+- **Node.js:** `>= 20.9.0` (`@clearcut/core` is bundled inside `dist/core/`; `sharp` & `@napi-rs/canvas` are optional for Tier 2 raster ops)
+- **OCR note:** In v3.1.0, `clearcut pdf ocr` accepts both **image inputs** (`PNG`, `JPG`, `WebP`, `TIFF`) and **scanned multi-page PDFs** (via optional `@napi-rs/canvas`, `--max-pages` default `25`).
 - **Web app:** https://clearcut-khaki.vercel.app/ (`/image` · `/pdf`)
 
 ## Usage

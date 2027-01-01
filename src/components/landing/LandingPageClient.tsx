@@ -89,7 +89,7 @@ export function LandingPageClient() {
                   className="inline-flex items-center gap-2 rounded-full border border-zinc-800 bg-zinc-900/80 px-3.5 py-1 text-xs text-zinc-300 transition hover:border-emerald-500/50 hover:text-white"
                 >
                   <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-                  <span>v3.0.0 · 46 Local-First Tools · CLI &amp; Agent Skill</span>
+                  <span>v3.1.0 · 46 Local-First Tools · CLI, MCP &amp; Agent Skill</span>
                   <ArrowRight className="h-3 w-3 text-emerald-400" />
                 </Link>
 
