@@ -64,9 +64,23 @@ try {
     `<!-- comment --><svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">\n  <!-- inner -->\n  <rect x="2.000" y="2.000" width="44.000" height="44.000" rx="8.000" fill="#10b981" />\n</svg>\n`
   );
 
-  // 1. list & info
+  // 1. compact human list, list --ready, list --json & info
+  const compactList = run(["list"]);
+  assert(
+    compactList.status === 0 &&
+      !compactList.stdout.trim().startsWith("{") &&
+      compactList.stdout.trim().split(/\r?\n/).length <= 18,
+    `compact list should be <= 18 non-JSON lines, got ${compactList.stdout.trim().split(/\r?\n/).length}`
+  );
+  const readyHuman = run(["list", "--ready"]);
+  assert(readyHuman.status === 0 && readyHuman.stdout.includes("--ready"), "list --ready human");
+
   const listRes = run(["list", "--json"]);
-  assert(listRes.status === 0 && listRes.json?.data?.stats?.total === 46, "list --json stats");
+  assert(listRes.status === 0 && listRes.json?.data?.stats?.total === 46, "list --json stats total=46");
+  assert(listRes.json?.data?.stats?.cliReady === 36, `expected cliReady=36, got ${listRes.json?.data?.stats?.cliReady}`);
+
+  const readyJson = run(["list", "--ready", "--json"]);
+  assert(readyJson.status === 0 && readyJson.json?.data?.tools?.length === 36, "list --ready --json returns 36 tools");
 
   const infoRes = run(["info", aPdf, "--json"]);
   assert(infoRes.status === 0 && infoRes.json?.data?.pages === 3 && infoRes.json?.data?.encrypted === false, "info a.pdf");
@@ -138,15 +152,62 @@ try {
   const svgText = readFileSync(svgOut, "utf8");
   assert(svgRes.status === 0 && svgText.includes("viewBox=") && svgText.length < readFileSync(svgPath, "utf8").length, "compress-svg preserves viewBox & shrinks");
 
-  // 10. Exit code 4 on web-only / tier2
-  assert(run(["pdf", "sign", aPdf, "--json"]).status === 4, "web-only exit 4");
-  assert(run(["pdf", "pdf-to-jpg", aPdf, "--json"]).status === 4, "tier2 exit 4");
-  assert(run(["image", "resize", svgPath, "--json"]).status === 4, "image tier2 exit 4");
+  // 10. Phase 2 image raster commands (via optional sharp)
+  const sharpMod = await import("sharp");
+  const sharp = sharpMod.default ?? sharpMod;
+  const pngPath = join(work, "sample.png");
+  const samplePng = await sharp({
+    create: { width: 240, height: 180, channels: 4, background: { r: 24, g: 160, b: 120, alpha: 1 } },
+  }).png().toBuffer();
+  writeFileSync(pngPath, samplePng);
 
-  // 11. Exit code 2 on invalid usage
+  assert(run(["image", "compress", pngPath, "--quality", "70", "-o", join(work, "img_c.png"), "--json"]).status === 0, "image compress");
+  assert(run(["image", "resize", pngPath, "--width", "120", "-o", join(work, "img_r.png"), "--json"]).status === 0, "image resize");
+  assert(run(["image", "crop", pngPath, "--aspect", "1:1", "-o", join(work, "img_crop.png"), "--json"]).status === 0, "image crop");
+  assert(run(["image", "rotate", pngPath, "--angle", "90", "--flip-h", "-o", join(work, "img_rot.png"), "--json"]).status === 0, "image rotate");
+  assert(run(["image", "convert-to-jpg", pngPath, "--quality", "80", "--background", "#ffffff", "-o", join(work, "img.jpg"), "--json"]).status === 0, "image convert-to-jpg");
+  assert(run(["image", "convert-from-jpg", join(work, "img.jpg"), "--format", "webp", "-o", join(work, "img.webp"), "--json"]).status === 0, "image convert-from-jpg");
+  assert(run(["image", "watermark", pngPath, "--text", "DEMO", "--position", "tiled", "-o", join(work, "img_wm.png"), "--json"]).status === 0, "image watermark");
+  assert(run(["image", "meme", pngPath, "--top", "TOP", "--bottom", "BOTTOM", "-o", join(work, "img_meme.png"), "--json"]).status === 0, "image meme");
+  assert(run(["image", "editor", pngPath, "--brightness", "1.1", "--contrast", "1.15", "--grayscale", "-o", join(work, "img_edit.png"), "--json"]).status === 0, "image editor");
+
+  // 11. Phase 2 PDF raster commands (via optional @napi-rs/canvas)
+  const pdfJpgDir = join(work, "pdf_pages");
+  const pdfJpgRes = run(["pdf", "pdf-to-jpg", mergedOut, "--dpi", "72", "--max-pages", "2", "--out-dir", pdfJpgDir, "--json"]);
+  assert(pdfJpgRes.status === 0 && pdfJpgRes.json?.outputs?.length === 2, "pdf-to-jpg 2 pages");
+
+  const pptxOut = join(work, "slides.pptx");
+  const pptxRes = run(["pdf", "pdf-to-powerpoint", mergedOut, "--dpi", "72", "--max-pages", "2", "-o", pptxOut, "--json"]);
+  assert(pptxRes.status === 0 && existsSync(pptxOut), "pdf-to-powerpoint");
+
+  const redOut = join(work, "redacted.pdf");
+  const redRes = run(["pdf", "redact", aPdf, "--boxes", "0.1,0.1,0.4,0.2", "--dpi", "72", "-o", redOut, "--json"]);
+  assert(redRes.status === 0 && existsSync(redOut), "pdf redact");
+
+  // 12. MCP DirSandbox boundary check
+  const mcpSandboxPath = join(repoRoot, "packages", "mcp", "dist", "sandbox.js");
+  if (existsSync(mcpSandboxPath)) {
+    const { pathToFileURL } = await import("node:url");
+    const { DirSandbox, SandboxError } = await import(pathToFileURL(mcpSandboxPath).href);
+    const sb = new DirSandbox([work]);
+    assert(sb.assertAllowed(aPdf).toLowerCase().includes("a.pdf"), "mcp sandbox allows inside");
+    let blocked = false;
+    try {
+      sb.assertAllowed(join(repoRoot, "package.json"));
+    } catch (e) {
+      blocked = e instanceof SandboxError;
+    }
+    assert(blocked, "mcp sandbox rejects path outside --allow-dir");
+  }
+
+  // 13. Exit code 4 on web-only / AI-only
+  assert(run(["pdf", "sign", aPdf, "--json"]).status === 4, "web-only exit 4");
+  assert(run(["image", "upscale", pngPath, "--json"]).status === 4, "ai-only image exit 4");
+
+  // 14. Exit code 2 on invalid usage
   assert(run(["unknown-cmd", "--json"]).status === 2, "unknown cmd exit 2");
 
-  console.log("ALL CLI GOLDEN TESTS PASSED (22 assertions verified)!");
+  console.log("ALL CLI v3.1.0 GOLDEN TESTS PASSED (39 assertions verified)!");
 } finally {
   rmSync(work, { recursive: true, force: true });
 }

@@ -21,7 +21,7 @@ const SECTIONS: DocSection[] = [
     number: "1",
     title: "Choose your path",
     summary: "Pick the browser web app for instant clicks, or install the CLI & Agent Skill for terminal and coding-agent workflows.",
-    markdown: `## 1. Choose your path\n\n- Browser App (no install): https://clearcut-khaki.vercel.app/image (14 tools) and https://clearcut-khaki.vercel.app/pdf (32 tools)\n- Agent Skill: \`npx skills add IamGeniusORG/ClearCut -g\`\n- CLI source: \`packages/cli\` (24 Tier 1 PDF commands + \`image compress-svg\`)`,
+    markdown: `## 1. Choose your path\n\n- Browser App (no install): https://clearcut-khaki.vercel.app/image (14 tools) and https://clearcut-khaki.vercel.app/pdf (32 tools)\n- Agent Skill: \`npx skills add IamGeniusORG/ClearCut -g\`\n- CLI source: \`packages/cli\` (36 CLI-ready PDF & Image commands + \`image compress-svg\`)`,
     content: (
       <div className="grid gap-3 sm:grid-cols-2">
         <Link href="/image" className="rounded-xl border border-zinc-800 bg-zinc-950 p-4 transition hover:border-emerald-500/50">
@@ -114,6 +114,9 @@ const SECTIONS: DocSection[] = [
           </code>
           <CopyButton text="npx skills add IamGeniusORG/ClearCut -g" compact />
         </div>
+        <p className="text-[11px] text-zinc-400">
+          Prefer a quiet global CLI install? Run <code className="font-mono text-emerald-300">npm i -g clearcut-cli</code> and inspect commands with <code className="font-mono text-zinc-200">clearcut list</code> (add <code className="font-mono text-zinc-200">--ready</code> or <code className="font-mono text-zinc-200">--json</code> as needed). For skills without prompts, append <code className="font-mono text-zinc-200">--yes</code>.
+        </p>
         <div className="flex items-center justify-between gap-2 rounded-xl border border-zinc-800 bg-zinc-950 px-3.5 py-2.5">
           <code className="overflow-x-auto font-mono text-[11px] text-zinc-300">
             npx skills add IamGeniusORG/ClearCut -a claude-code -a codex -a antigravity -a opencode
@@ -188,7 +191,7 @@ const SECTIONS: DocSection[] = [
       <ul className="space-y-2 text-xs leading-relaxed text-zinc-400">
         <li><strong className="text-zinc-200">PDF to PDF/A:</strong> metadata prep &amp; qpdf linearization only (strict ISO 19005 needs Ghostscript/veraPDF).</li>
         <li><strong className="text-zinc-200">Office ↔ PDF:</strong> local text, outline, and table rendering (complex layouts need LibreOffice).</li>
-        <li><strong className="text-zinc-200">OCR in CLI v3.0:</strong> runs directly on image inputs; use <Link href="/pdf/ocr" className="text-emerald-400 underline">/pdf/ocr</Link> in browser for scanned PDFs until v3.1.</li>
+        <li><strong className="text-zinc-200">OCR in CLI v3.1:</strong> accepts both image inputs and scanned PDFs (via optional <code className="font-mono">@napi-rs/canvas</code>, <code className="font-mono">--max-pages</code> default 25).</li>
         <li><strong className="text-zinc-200">Sign &amp; Unlock:</strong> signatures are visual placement only (not X.509); unlock requires the valid password.</li>
         <li><strong className="text-zinc-200">HTML to IMAGE / PDF:</strong> sanitized local snippets only (no arbitrary URL fetch due to CORS).</li>
         <li><strong className="text-zinc-200">Camera RAW:</strong> deferred due to input size, mobile RAM, and licensing.</li>

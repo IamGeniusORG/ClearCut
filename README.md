@@ -162,7 +162,7 @@ scripts/
 - **HTML to IMAGE / HTML to PDF:** Sanitized local snippets only; arbitrary external URLs require a server Playwright worker due to browser CORS.
 - **Sign PDF & Unlock PDF:** Sign is visual placement only (not X.509 certificate signing). Unlock requires the valid password (never cracks passwords).
 - **AI Summarizer / Translate PDF:** Offline extractive summary runs with zero network; LLM translation/summarization sends text **only** when you explicitly provide an HTTPS (or localhost) OpenAI-compatible endpoint & key.
-- **OCR PDF:** Tesseract.js downloads language traineddata on demand and caches it locally. In CLI v3.0.0, `pdf ocr` accepts **image inputs only** (`PNG`, `JPG`, `WebP`, `TIFF`); use `/pdf/ocr` in the browser for scanned PDF pages until v3.1.0.
+- **OCR PDF:** Tesseract.js downloads language traineddata on demand and caches it locally. In CLI v3.1.0, `pdf ocr` supports both image inputs and scanned PDFs (when optional `@napi-rs/canvas` is installed; otherwise exits `4` with web link `/pdf/ocr`).
 - **CLI & Agent Skill Node requirements:** `clearcut-cli` requires **Node.js `>= 20.9.0`**; `npx skills add` requires **Node.js `>= 22.20`**.
 - **`onnxruntime-web` pin:** Kept pinned at `1.21.0` to match `@imgly/background-removal@1.7.0` peer requirements.
 - **Known `npm audit` transitive advisory:** `@imgly/background-removal@1.7.0` bundles `zod@3.24.2` (pre-existing; never run `npm audit fix --force`). GitHub Dependabot alerts `#16` and `#17` (`image-size`) are fixed via `image-size@^2.4.0` override (`0` open alerts).

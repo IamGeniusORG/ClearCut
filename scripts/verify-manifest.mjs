@@ -31,7 +31,7 @@ for (const slug of pdfSlugs) {
 }
 
 for (const tool of TOOL_MANIFEST) {
-  if (tool.tier === "tier1-pure" && tool.cliCommand) {
+  if (tool.cliCommand) {
     const [group, sub] = tool.cliCommand.split(" ");
     if (group === "pdf") {
       if (!cliBin.includes(`case "${sub}":`)) {
@@ -39,6 +39,13 @@ for (const tool of TOOL_MANIFEST) {
       }
       if (!pdfRef.includes(`\`pdf ${sub}\``)) {
         errors.push(`skills/clearcut/references/pdf-tools.md missing entry for pdf ${sub}`);
+      }
+    } else if (group === "image") {
+      if (!cliBin.includes(`case "${sub}":`)) {
+        errors.push(`CLI bin.ts missing handler for image ${sub}`);
+      }
+      if (!imgRef.includes(`\`image ${sub}\``)) {
+        errors.push(`skills/clearcut/references/image-tools.md missing entry for image ${sub}`);
       }
     }
   }

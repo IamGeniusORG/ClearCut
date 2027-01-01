@@ -53,6 +53,22 @@ const VALUE_FLAGS = new Set([
   "max-pages",
   "concurrency",
   "title",
+  "width",
+  "height",
+  "fit",
+  "percent",
+  "aspect",
+  "background",
+  "quality",
+  "image",
+  "brightness",
+  "contrast",
+  "saturation",
+  "blur",
+  "sharpen",
+  "dpi",
+  "boxes",
+  "allow-dir",
 ]);
 
 export function parseArgs(argv: string[]): ParsedArgs {

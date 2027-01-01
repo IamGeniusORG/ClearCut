@@ -2,6 +2,16 @@
 
 All notable changes to ClearCut are documented in this file. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.1.0] — Pending release tag
+
+### Added & Improved — Tier 2 Raster CLI, Local MCP Server & Minimalistic UX
+- **Compact `clearcut list` & `--ready` filter:** Default `clearcut list` prints a clean ~12-line human summary grouped by suite instead of 450 lines of JSON. Keep `--json` for full machine-readable output and `--ready` to filter to executable CLI commands.
+- **Minimal `SKILL.md` frontmatter:** Shortened YAML `description` to one crisp line so `npx skills add` renders cleanly while keeping full trigger details inside `SKILL.md` body and `references/*.md`.
+- **Tier 2 Image Raster Engine (`sharp@^0.35.6`, `optionalDependencies`):** Added `image compress` (auto-routes SVG→`svgo`, raster→`sharp`), `image resize`, `image crop`, `image rotate`, `image convert-to-jpg`, `image convert-from-jpg`, `image watermark`, `image meme`, and `image editor` — exiting cleanly with code `4` if `sharp` is unavailable.
+- **PDF Rasterization & Scanned PDF OCR (`@napi-rs/canvas@^1.2.1`, `optionalDependencies`):** Added `pdf pdf-to-jpg`, `pdf pdf-to-powerpoint`, permanent raster `pdf redact`, and upgraded `pdf ocr` to accept both images and scanned PDFs with `--dpi`, `--max-pages`, and single-open-`PDFDocumentProxy` safety.
+- **Local Stdio MCP Server (`packages/mcp`):** Added `clearcut-mcp-server` built on official MCP SDK v2 (`@modelcontextprotocol/server@^2.4.0`) with repeatable `--allow-dir <path>` symlink-safe sandboxing.
+- **Landing & Docs polish:** Updated `/` CLI snippet to point to `npx clearcut-cli@latest list` and live npm availability.
+
 ## [3.0.1] — `clearcut-cli` npm metadata & landing cleanup
 
 ### Fixed & Changed
