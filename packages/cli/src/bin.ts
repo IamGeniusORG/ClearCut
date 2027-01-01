@@ -206,9 +206,13 @@ function handleList(args: ParsedArgs, json: boolean, started: number): CliJsonOu
       `PDF (${pdfCli.length}): ${pdfCli.slice(0, 14).join(", ")}`,
       pdfCli.length > 14 ? `         ${pdfCli.slice(14).join(", ")}` : "",
       `Image (${imgCli.length}): ${imgCli.join(", ")}`,
-      "",
-      "Web / AI only: sign, edit, compare, scan, html-to-pdf, html-to-image,",
-      "               upscale, remove-background, blur-face, remove-watermark",
+      ...(readyOnly
+        ? []
+        : [
+            "",
+            "Web / AI only: sign, edit, compare, scan, html-to-pdf, html-to-image,",
+            "               upscale, remove-background, blur-face, remove-watermark",
+          ]),
       "",
       "Tip: Use `clearcut list --json` for full machine-readable metadata.",
       `App: ${WEB_BASE} (/image · /pdf)`,
