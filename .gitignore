@@ -34,4 +34,6 @@ Thumbs.db
 packages/*/dist/
 packages/cli/LICENSE
 packages/cli/THIRD_PARTY_NOTICES.md
+packages/mcp/LICENSE
+packages/mcp/THIRD_PARTY_NOTICES.md
 *.tgz

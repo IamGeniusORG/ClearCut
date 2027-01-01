@@ -1,6 +1,6 @@
-# ClearCut PDF CLI Reference (`v3.0.0`)
+# ClearCut PDF CLI Reference (`v3.1.0`)
 
-All 24 Tier 1 PDF commands run locally via `clearcut pdf <tool> <inputs...> [options]`. Pass `--json` for structured output and `--dry-run` to preview destination paths.
+All 27 CLI-ready PDF commands run locally via `clearcut pdf <tool> <inputs...> [options]`. Pass `--json` for structured output and `--dry-run` to preview destination paths.
 
 ## Common Flags
 
@@ -12,7 +12,7 @@ All 24 Tier 1 PDF commands run locally via `clearcut pdf <tool> <inputs...> [opt
 - `--json` — emit single JSON object on `stdout` (warnings on `stderr`)
 - `--password-env <VAR>` / `--password-stdin` / `--password <pw>`
 
-## Tier 1 Commands (24)
+## CLI-Ready PDF Commands (27)
 
 | Command | Flags & Defaults | Output Suffix |
 | --- | --- | --- |
@@ -36,14 +36,16 @@ All 24 Tier 1 PDF commands run locally via `clearcut pdf <tool> <inputs...> [opt
 | `pdf word-to-pdf` | Local DOCX text rendering via `mammoth` + `pdf-lib` | `.pdf` |
 | `pdf powerpoint-to-pdf` | Local PPTX slide outline rendering via `jszip` + `pdf-lib` | `.pdf` |
 | `pdf excel-to-pdf` | Local XLSX/CSV table rendering (landscape) | `.pdf` |
+| `pdf pdf-to-jpg` | *(optional `@napi-rs/canvas`)* `--dpi 150`, `--format jpg\|png`, `--quality 88`, `--max-pages 50` | `_page_N.jpg` / `.png` |
+| `pdf pdf-to-powerpoint` | *(optional `@napi-rs/canvas`)* `--dpi 150`, `--max-pages 50` | `.pptx` |
+| `pdf redact` | *(optional `@napi-rs/canvas`)* `--boxes "x,y,w,h"` or `"page:x,y,w,h"` (`;` separated, `0..1` fractions or pt), `--dpi 150` (permanently flattens pages to rasters) | `_redacted.pdf` |
 | `pdf summarize` | Offline TF extractive summary (`--max-sentences 5`); opt-in BYO API via `--endpoint` + `--api-key-env` + `--model` | `_summary.md` |
 | `pdf translate` | Local extract by default; opt-in BYO API via `--endpoint` + `--api-key-env` + `--target <lang>` | `_translated_<lang>.txt` |
-| `pdf ocr` | `--lang eng` (**image inputs only** in v3.0.0; caches `.traineddata` in user cache dir; scanned PDFs stay on `/pdf/ocr` until v3.1.0) | `_ocr.txt` |
+| `pdf ocr` | `--lang eng`, `--dpi 150`, `--max-pages 25` (images directly, scanned PDFs via optional `@napi-rs/canvas`) | `_ocr.txt` |
 | `pdf workflow` | Auto-merges multiple inputs; `--steps "rotate90,page-numbers,watermark,compress,protect"` | `_workflow.pdf` |
 
-## Web / Planned v3.1+ PDF Tools (8)
+## Web-Only Interactive PDF Tools (5)
 
-These return exit code `4` in CLI v3.0.0 with a direct browser link:
+These return exit code `4` in CLI with a direct browser link:
 
-- **Tier 2 raster (planned v3.1.0):** `pdf-to-jpg`, `pdf-to-powerpoint`, `redact` → `https://clearcut-khaki.vercel.app/pdf/<slug>`
 - **Interactive web-only:** `sign`, `edit`, `compare`, `scan`, `html-to-pdf` → `https://clearcut-khaki.vercel.app/pdf/<slug>`

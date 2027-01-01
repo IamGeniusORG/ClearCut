@@ -7,7 +7,20 @@ import {
   TOOL_MANIFEST,
 } from "../../core/dist/index.js";
 import { terminateNodeQpdf } from "./drivers-node.js";
-import { opCompressSvg } from "./image-ops.js";
+import {
+  opCompressImage,
+  opCompressSvg,
+  opConvertFromJpg,
+  opConvertToJpg,
+  opCropImage,
+  opEditImage,
+  opMemeImage,
+  opResizeImage,
+  opRotateImage,
+  opWatermarkImage,
+  type ImageOpResult,
+} from "./image-ops.js";
+import { opPdfRedactRaster, opPdfToJpg, opPdfToPowerpoint } from "./pdf-raster-ops.js";
 import {
   assertCanWrite,
   atomicWriteFile,
@@ -65,20 +78,25 @@ function printRootHelp(): void {
   const stats = getManifestStats();
   process.stdout.write(
     [
-      "ClearCut CLI v3.0.0 — Local-first PDF & SVG tools for developers and AI agents.",
-      `(${stats.cliReady} Tier 1 PDF commands + image compress-svg · ${stats.total} total tools with the web app)`,
+      "ClearCut CLI v3.1.0 — Local-first PDF & Image tools for developers and AI agents.",
+      `(${stats.cliReady} CLI-ready tools · ${stats.total} total with the web app)`,
       "",
       "Usage:",
       "  clearcut info <file> [--json]",
-      "  clearcut list [--json]",
+      "  clearcut list [--ready] [--json]",
       "  clearcut pdf <tool> <inputs...> [options]",
-      "  clearcut image compress-svg <input.svg> [options]",
+      "  clearcut image <tool> <inputs...> [options]",
       "",
-      "Tier 1 PDF tools:",
+      "PDF tools:",
       "  merge, split, organize, rotate, page-numbers, watermark, crop, jpg-to-pdf,",
       "  compress, repair, protect, unlock, pdf-to-pdfa, forms, pdf-to-markdown,",
       "  pdf-to-word, pdf-to-excel, word-to-pdf, powerpoint-to-pdf, excel-to-pdf,",
-      "  summarize, translate, ocr (image inputs in v3.0), workflow",
+      "  pdf-to-jpg*, pdf-to-powerpoint*, redact*, ocr (images + scanned PDFs*),",
+      "  summarize, translate, workflow   (*optional @napi-rs/canvas)",
+      "",
+      "Image tools:",
+      "  compress-svg, compress*, resize*, crop*, rotate*, convert-to-jpg*,",
+      "  convert-from-jpg*, watermark*, meme*, editor*   (*optional sharp)",
       "",
       "Common options:",
       "  -o, --output <path>        Explicit output file path",
@@ -90,9 +108,8 @@ function printRootHelp(): void {
       "  --json                     Emit strict JSON result on stdout",
       "  --password-env <VAR>       Read PDF password from env var",
       "  --password-stdin           Read PDF password from stdin",
-      "  --password <pw>            Pass PDF password directly (avoid in shared logs)",
       "",
-      "Exit codes: 0 ok | 1 runtime error | 2 usage error | 3 password error | 4 missing pack/offline | 5 output exists",
+      "Exit codes: 0 ok | 1 runtime | 2 usage | 3 password | 4 missing dep/offline | 5 exists",
       "",
       `Browser app: ${WEB_BASE} (/image · /pdf)`,
       "",
@@ -169,7 +186,48 @@ async function handleInfo(args: ParsedArgs, json: boolean, started: number): Pro
   };
 }
 
-function handleList(started: number): CliJsonOutput {
+function handleList(args: ParsedArgs, json: boolean, started: number): CliJsonOutput {
+  const readyOnly = hasFlag(args, "ready");
+  const stats = getManifestStats();
+  const filtered = readyOnly
+    ? TOOL_MANIFEST.filter((t) => Boolean(t.cliCommand || t.cliPartialCommand))
+    : TOOL_MANIFEST;
+
+  if (!json) {
+    const pdfCli = TOOL_MANIFEST.filter((t) => t.suite === "pdf" && t.cliCommand).map((t) =>
+      t.cliCommand!.replace(/^pdf /, "")
+    );
+    const imgCli = TOOL_MANIFEST.filter((t) => t.suite === "image" && (t.cliCommand || t.cliPartialCommand)).map((t) =>
+      (t.cliCommand ?? t.cliPartialCommand!).replace(/^image /, "")
+    );
+    const lines = [
+      `ClearCut CLI v3.1.0 (${filtered.length}/${stats.total} tools shown${readyOnly ? ", --ready" : ""})`,
+      "",
+      `PDF (${pdfCli.length}): ${pdfCli.slice(0, 14).join(", ")}`,
+      pdfCli.length > 14 ? `         ${pdfCli.slice(14).join(", ")}` : "",
+      `Image (${imgCli.length}): ${imgCli.join(", ")}`,
+      ...(readyOnly
+        ? []
+        : [
+            "",
+            "Web / AI only: sign, edit, compare, scan, html-to-pdf, html-to-image,",
+            "               upscale, remove-background, blur-face, remove-watermark",
+          ]),
+      "",
+      "Tip: Use `clearcut list --json` for full machine-readable metadata.",
+      `App: ${WEB_BASE} (/image · /pdf)`,
+    ].filter((l, i, arr) => !(l === "" && arr[i - 1] === ""));
+    return {
+      ok: true,
+      command: "list",
+      inputs: [],
+      outputs: [],
+      warnings: [],
+      durationMs: Math.round(performance.now() - started),
+      data: lines.join("\n"),
+    };
+  }
+
   return {
     ok: true,
     command: "list",
@@ -178,8 +236,8 @@ function handleList(started: number): CliJsonOutput {
     warnings: [],
     durationMs: Math.round(performance.now() - started),
     data: {
-      stats: getManifestStats(),
-      tools: TOOL_MANIFEST.map((t) => ({
+      stats,
+      tools: filtered.map((t) => ({
         id: t.id,
         suite: t.suite,
         name: t.name,
@@ -223,12 +281,6 @@ async function handlePdfTool(
   if (["sign", "edit", "compare", "scan", "html-to-pdf"].includes(tool)) {
     throw new CliError(
       `Tool "pdf ${tool}" requires an interactive browser UI. Open ${WEB_BASE}/pdf/${tool}`,
-      EXIT_MISSING_PACK
-    );
-  }
-  if (["pdf-to-jpg", "pdf-to-powerpoint", "redact"].includes(tool)) {
-    throw new CliError(
-      `Tool "pdf ${tool}" requires the Tier 2 raster engine (@napi-rs/canvas, planned v3.1.0). Use ${WEB_BASE}/pdf/${tool} now.`,
       EXIT_MISSING_PACK
     );
   }
@@ -464,11 +516,49 @@ async function handlePdfTool(
       );
       break;
     }
+    case "pdf-to-jpg": {
+      const fmt = getStringFlag(args, "format") === "png" ? "png" : "jpg";
+      const pages = await opPdfToJpg(readInputBytes(first), {
+        dpi: getNumberFlag(args, "dpi", 150),
+        format: fmt,
+        quality: getNumberFlag(args, "quality", 88),
+        maxPages: getNumberFlag(args, "max-pages", 50),
+      });
+      for (const p of pages) {
+        const target = resolveOutputPath(first, `_page_${p.pageNumber}`, p.ext, { outDir });
+        outputs.push(writeOrPreview(target, p.bytes, writeOpts, { note: `${p.width}x${p.height}` }));
+      }
+      break;
+    }
+    case "pdf-to-powerpoint": {
+      const res = await opPdfToPowerpoint(readInputBytes(first), {
+        dpi: getNumberFlag(args, "dpi", 150),
+        maxPages: getNumberFlag(args, "max-pages", 50),
+      });
+      warnings.push(...res.warnings);
+      outputs.push(writeOrPreview(resolveOutputPath(first, "", "pptx", pathOpts), res.bytes, writeOpts, { pages: res.pages }));
+      break;
+    }
+    case "redact": {
+      const res = await opPdfRedactRaster(readInputBytes(first), {
+        boxes: getStringFlag(args, "boxes"),
+        dpi: getNumberFlag(args, "dpi", 150),
+        maxPages: getNumberFlag(args, "max-pages", 50),
+      });
+      warnings.push(...res.warnings);
+      outputs.push(writeOrPreview(resolveOutputPath(first, "_redacted", "pdf", pathOpts), res.bytes, writeOpts, { pages: res.pages }));
+      break;
+    }
     case "ocr": {
       const lang = getStringFlag(args, "lang", "language") ?? "eng";
-      const res = await opOcrImageOrPdf(resolve(first), { language: lang, offline });
+      const res = await opOcrImageOrPdf(resolve(first), {
+        language: lang,
+        offline,
+        dpi: getNumberFlag(args, "dpi", 150),
+        maxPages: getNumberFlag(args, "max-pages", 25),
+      });
       warnings.push(...res.warnings);
-      outputs.push(writeOrPreview(resolveOutputPath(first, "_ocr", "txt", pathOpts), new TextEncoder().encode(res.text), writeOpts, { note: `lang: ${lang}` }));
+      outputs.push(writeOrPreview(resolveOutputPath(first, "_ocr", "txt", pathOpts), new TextEncoder().encode(res.text), writeOpts, { pages: res.pages, note: `lang: ${lang}` }));
       break;
     }
     case "workflow": {
@@ -519,14 +609,30 @@ async function handleImageTool(
   args: ParsedArgs,
   started: number
 ): Promise<CliJsonOutput> {
-  if (tool !== "compress-svg") {
+  const aiOrWeb = new Set(["upscale", "remove-background", "blur-face", "remove-watermark", "html-to-image"]);
+  if (aiOrWeb.has(tool)) {
     throw new CliError(
-      `Image tool "image ${tool}" is not in Tier 1 CLI v3.0.0. Use ${WEB_BASE}/image now.`,
+      `Image tool "image ${tool}" requires the browser app / on-device AI model. Open ${WEB_BASE}/${tool}`,
       EXIT_MISSING_PACK
     );
   }
+  const supported = new Set([
+    "compress-svg",
+    "compress",
+    "resize",
+    "crop",
+    "rotate",
+    "convert-to-jpg",
+    "convert-from-jpg",
+    "watermark",
+    "meme",
+    "editor",
+  ]);
+  if (!supported.has(tool)) {
+    throw new CliError(`Unknown image tool "${tool}". Run \`clearcut list\`.`, EXIT_USAGE);
+  }
   if (inputs.length === 0) {
-    throw new CliError("Usage: clearcut image compress-svg <input.svg...> [options]", EXIT_USAGE);
+    throw new CliError(`Usage: clearcut image ${tool} <input...> [options]`, EXIT_USAGE);
   }
   const dryRun = hasFlag(args, "dry-run");
   const overwrite = hasFlag(args, "overwrite");
@@ -537,23 +643,116 @@ async function handleImageTool(
   const outputs: CliOutputItem[] = [];
 
   for (const input of inputs) {
-    const res = opCompressSvg(readInputBytes(input));
+    const raw = readInputBytes(input);
+    const inExt = extname(input).replace(/^\./, "").toLowerCase() || "png";
+    let res: ImageOpResult;
+    let suffix = `_${tool}`;
+
+    switch (tool) {
+      case "compress-svg":
+        res = opCompressSvg(raw);
+        suffix = "_compressed";
+        break;
+      case "compress":
+        res = await opCompressImage(raw, inExt, {
+          quality: args.flags.has("quality") ? getNumberFlag(args, "quality", 80) : undefined,
+        });
+        suffix = "_compressed";
+        break;
+      case "resize":
+        res = await opResizeImage(raw, inExt, {
+          width: args.flags.has("width") ? getNumberFlag(args, "width", 0) : undefined,
+          height: args.flags.has("height") ? getNumberFlag(args, "height", 0) : undefined,
+          percent: args.flags.has("percent") ? getNumberFlag(args, "percent", 100) : undefined,
+          fit: getStringFlag(args, "fit"),
+        });
+        suffix = "_resized";
+        break;
+      case "crop":
+        res = await opCropImage(raw, inExt, {
+          left: args.flags.has("left") ? getNumberFlag(args, "left", 0) : undefined,
+          top: args.flags.has("top") ? getNumberFlag(args, "top", 0) : undefined,
+          width: args.flags.has("width") ? getNumberFlag(args, "width", 0) : undefined,
+          height: args.flags.has("height") ? getNumberFlag(args, "height", 0) : undefined,
+          aspect: getStringFlag(args, "aspect"),
+        });
+        suffix = "_cropped";
+        break;
+      case "rotate":
+        res = await opRotateImage(raw, inExt, {
+          angle: getNumberFlag(args, "angle", 90),
+          flipH: hasFlag(args, "flip-h"),
+          flipV: hasFlag(args, "flip-v"),
+        });
+        suffix = "_rotated";
+        break;
+      case "convert-to-jpg":
+        res = await opConvertToJpg(raw, {
+          quality: getNumberFlag(args, "quality", 85),
+          background: getStringFlag(args, "background"),
+        });
+        suffix = "_to_jpg";
+        break;
+      case "convert-from-jpg":
+        res = await opConvertFromJpg(raw, {
+          format: getStringFlag(args, "format") ?? "webp",
+          quality: getNumberFlag(args, "quality", 85),
+        });
+        suffix = "_from_jpg";
+        break;
+      case "watermark": {
+        const logoPath = getStringFlag(args, "image");
+        res = await opWatermarkImage(raw, inExt, {
+          text: getStringFlag(args, "text"),
+          logoBytes: logoPath ? readInputBytes(logoPath) : undefined,
+          opacity: args.flags.has("opacity") ? getNumberFlag(args, "opacity", 0.35) : undefined,
+          position: getStringFlag(args, "position"),
+          size: args.flags.has("size") ? getNumberFlag(args, "size", 0) : undefined,
+          color: getStringFlag(args, "color"),
+        });
+        suffix = "_watermarked";
+        break;
+      }
+      case "meme":
+        res = await opMemeImage(raw, inExt, {
+          top: getStringFlag(args, "top"),
+          bottom: getStringFlag(args, "bottom"),
+        });
+        suffix = "_meme";
+        break;
+      case "editor":
+        res = await opEditImage(raw, inExt, {
+          brightness: args.flags.has("brightness") ? getNumberFlag(args, "brightness", 1) : undefined,
+          contrast: args.flags.has("contrast") ? getNumberFlag(args, "contrast", 1) : undefined,
+          saturation: args.flags.has("saturation") ? getNumberFlag(args, "saturation", 1) : undefined,
+          grayscale: hasFlag(args, "grayscale"),
+          blur: args.flags.has("blur") ? getNumberFlag(args, "blur", 0) : undefined,
+          sharpen: args.flags.has("sharpen") ? getNumberFlag(args, "sharpen", 0) : undefined,
+        });
+        suffix = "_edited";
+        break;
+      default:
+        throw new CliError(`Unknown image tool "${tool}".`, EXIT_USAGE);
+    }
+
     warnings.push(...res.warnings);
-    const target = resolveOutputPath(input, "_compressed", "svg", {
+    const target = resolveOutputPath(input, suffix, res.ext, {
       explicitOutput: inputs.length === 1 ? explicitOutput : undefined,
       outDir,
       inPlace,
     });
+    const note =
+      res.keptOriginal
+        ? "kept original"
+        : res.note ?? `${res.originalBytes} B → ${res.bytes.byteLength} B`;
     outputs.push(
-      writeOrPreview(target, res.bytes, { overwrite, inPlace, dryRun }, {
-        note: res.keptOriginal ? "kept original" : `${res.originalBytes} B → ${res.bytes.byteLength} B`,
-      })
+      writeOrPreview(target, res.bytes, { overwrite, inPlace, dryRun }, { note })
     );
   }
 
   return {
     ok: true,
-    command: "image compress-svg",
+    command: `image ${tool}`,
     dryRun,
     inputs: inputs.map((p) => resolve(p)),
     outputs,
@@ -579,7 +778,7 @@ async function main(): Promise<void> {
     if (group === "info") {
       result = await handleInfo(args, json, started);
     } else if (group === "list") {
-      result = handleList(started);
+      result = handleList(args, json, started);
     } else if (group === "pdf") {
       const tool = args.positionals[1];
       if (!tool) throw new CliError("Usage: clearcut pdf <tool> <inputs...>", EXIT_USAGE);

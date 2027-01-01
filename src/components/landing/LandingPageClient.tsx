@@ -26,14 +26,14 @@ const RAIL_SECTIONS = [
 
 const SKILL_INSTALL_CMD = "npx skills add IamGeniusORG/ClearCut -g";
 const AGENT_SETUP_PROMPT =
-  "Install the ClearCut Agent Skill using `npx skills add IamGeniusORG/ClearCut -g`, verify Node.js >= 20.9.0, run `clearcut list --json` once clearcut-cli is installed, and tell me in plain English which local PDF and image tasks you can now run offline.";
+  "Install the ClearCut Agent Skill using `npx skills add IamGeniusORG/ClearCut -g`, verify Node.js >= 20.9.0, run `npx clearcut-cli@latest list` to confirm CLI availability, and tell me in plain English which local PDF and image tasks you can now run offline.";
 
 type OsTab = "powershell" | "macos" | "linux";
 
 const OS_SNIPPETS: Record<OsTab, string> = {
-  powershell: `npx skills add IamGeniusORG/ClearCut -g\nclearcut info .\\report.pdf --json`,
-  macos: `npx skills add IamGeniusORG/ClearCut -g\nclearcut info ./report.pdf --json`,
-  linux: `npx skills add IamGeniusORG/ClearCut -g\nclearcut info ./report.pdf --json`,
+  powershell: `npx skills add IamGeniusORG/ClearCut -g\nnpx clearcut-cli@latest list`,
+  macos: `npx skills add IamGeniusORG/ClearCut -g\nnpx clearcut-cli@latest list`,
+  linux: `npx skills add IamGeniusORG/ClearCut -g\nnpx clearcut-cli@latest list`,
 };
 
 export function LandingPageClient() {
@@ -281,7 +281,7 @@ export function LandingPageClient() {
 
                   <p className="mt-4 text-[11px] text-zinc-500">
                     <span className="text-zinc-300">CLI live on npm</span> (
-                    <code className="font-mono text-zinc-300">clearcut-cli@3.0.1</code>) — run with{" "}
+                    <code className="font-mono text-zinc-300">clearcut-cli</code>) — run with{" "}
                     <code className="font-mono text-emerald-400">npx clearcut-cli@latest</code> or install globally.{" "}
                     <Link href="/get-started" className="text-emerald-400 underline underline-offset-4 hover:text-emerald-300">
                       Read /get-started →
@@ -400,7 +400,7 @@ export function LandingPageClient() {
                   </h2>
                 </div>
                 <p className="text-xs text-zinc-400">
-                  Developers: inspect the full manifest via <code className="font-mono text-zinc-300">clearcut list --json</code> or the Agent Skill.
+                  Developers: run <code className="font-mono text-zinc-300">npx clearcut-cli@latest list</code> or use the Agent Skill.
                 </p>
               </div>
 
@@ -510,7 +510,7 @@ export function LandingPageClient() {
                   >
                     <Terminal className="h-4 w-4 text-emerald-400" />
                     <p className="mt-2 text-sm font-semibold text-white">Terminal CLI</p>
-                    <p className="mt-1 text-xs text-zinc-400">24 Tier 1 PDF commands + SVG compress.</p>
+                    <p className="mt-1 text-xs text-zinc-400">36 local PDF &amp; Image commands (+ SVG compress).</p>
                   </Link>
                   <Link
                     href="/get-started#choose-agent"

@@ -35,10 +35,11 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Build @clearcut/core & clearcut-cli
+      - name: Build @clearcut/core, clearcut-cli & clearcut-mcp-server
         run: |
           npm run build:core
           npm run build:cli
+          npm run build:mcp
 
       - name: Verify tool manifest parity
         run: npm run verify:manifest

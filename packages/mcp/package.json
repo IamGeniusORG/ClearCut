@@ -1,0 +1,33 @@
+{
+  "name": "clearcut-mcp-server",
+  "version": "3.1.0",
+  "description": "Local stdio Model Context Protocol (MCP) server for ClearCut CLI with strict --allow-dir filesystem sandboxing.",
+  "license": "AGPL-3.0",
+  "type": "module",
+  "bin": {
+    "clearcut-mcp": "dist/server.js"
+  },
+  "files": [
+    "dist",
+    "LICENSE",
+    "THIRD_PARTY_NOTICES.md",
+    "README.md"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/IamGeniusORG/ClearCut.git",
+    "directory": "packages/mcp"
+  },
+  "homepage": "https://clearcut-khaki.vercel.app/",
+  "engines": {
+    "node": ">=20.9.0"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json && node scripts/prepare-pack.mjs",
+    "prepack": "node scripts/prepare-pack.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/server": "^2.6.0",
+    "clearcut-cli": "^3.1.0"
+  }
+}

@@ -293,8 +293,8 @@ export async function callOptInLlm(params: {
 
 export async function opOcrImageOrPdf(
   inputPath: string,
-  opts: { language: string; offline: boolean }
-): Promise<{ text: string; warnings: string[] }> {
+  opts: { language: string; offline: boolean; dpi?: number; maxPages?: number }
+): Promise<{ text: string; pages?: number; warnings: string[] }> {
   if (opts.offline) {
     const fs = await import("node:fs");
     const path = await import("node:path");
@@ -307,6 +307,16 @@ export async function opOcrImageOrPdf(
       );
     }
   }
+  if (inputPath.toLowerCase().endsWith(".pdf")) {
+    const { readFileSync } = await import("node:fs");
+    const { opOcrScannedPdf } = await import("./pdf-raster-ops.js");
+    return opOcrScannedPdf(new Uint8Array(readFileSync(inputPath)), {
+      language: opts.language,
+      offline: opts.offline,
+      dpi: opts.dpi,
+      maxPages: opts.maxPages,
+    });
+  }
   const { createWorker } = await import("tesseract.js");
   const { mkdirSync } = await import("node:fs");
   const { join } = await import("node:path");
@@ -317,9 +327,7 @@ export async function opOcrImageOrPdf(
     const { data } = await worker.recognize(inputPath);
     return {
       text: data.text.trim(),
-      warnings: [
-        "Note: CLI OCR v3.0.0 runs directly on image files (PNG/JPG/WebP/TIFF). For scanned PDF pages, use /pdf/ocr in the browser or rasterize pages in v3.1.0.",
-      ],
+      warnings: [],
     };
   } finally {
     await worker.terminate();
