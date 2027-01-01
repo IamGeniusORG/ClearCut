@@ -10,28 +10,41 @@ const WEB_BASE = "https://clearcut-khaki.vercel.app";
 interface NodeCanvasLike {
   width: number;
   height: number;
-  getContext(type: "2d"): {
-    fillStyle: string;
-    fillRect(x: number, y: number, w: number, h: number): void;
-  };
   toBuffer(mime: "image/png"): Buffer;
   toBuffer(mime: "image/jpeg", quality?: number): Buffer;
 }
 
-interface NodeCanvasModule {
-  createCanvas(width: number, height: number): NodeCanvasLike;
+interface NodeCanvasContextLike {
+  fillStyle: string;
+  fillRect(x: number, y: number, w: number, h: number): void;
 }
 
-async function loadNodeCanvas(toolLabel: string): Promise<NodeCanvasModule> {
+interface PdfCanvasFactory {
+  create(width: number, height: number): { canvas: NodeCanvasLike; context: NodeCanvasContextLike };
+  destroy(canvasAndContext: { canvas: NodeCanvasLike; context: NodeCanvasContextLike }): void;
+}
+
+interface PdfProxyLike {
+  numPages: number;
+  canvasFactory?: PdfCanvasFactory;
+  getPage(n: number): Promise<{
+    getViewport(opts: { scale: number }): { width: number; height: number };
+    render(opts: { canvasContext: unknown; viewport: unknown; canvas: unknown }): { promise: Promise<void> };
+    cleanup(): void;
+  }>;
+  destroy(): Promise<void>;
+}
+
+/**
+ * Ensures `@napi-rs/canvas` is present (throws EXIT_MISSING_PACK with a clean browser
+ * fallback URL if absent). Rendering itself uses `pdfjs-dist`'s own `doc.canvasFactory`
+ * so `Path2D`, `ImageData`, `DOMMatrix`, and Skia surfaces always come from the exact
+ * same `@napi-rs/canvas` instance — preventing cross-version `instanceof` errors and
+ * native `0xC0000005` crashes on embedded-image / scanned PDFs.
+ */
+async function ensureNodeCanvas(toolLabel: string): Promise<void> {
   try {
-    const mod = await import("@napi-rs/canvas");
-    // Align pdfjs-dist's Path2D / ImageData / DOMMatrix with the same @napi-rs/canvas instance
-    // so ctx.fill(path2d, fillRule) passes native instanceof checks when rendering text glyphs.
-    const g = globalThis as Record<string, unknown>;
-    if (mod.Path2D) g.Path2D = mod.Path2D;
-    if (mod.ImageData) g.ImageData = mod.ImageData;
-    if (mod.DOMMatrix) g.DOMMatrix = mod.DOMMatrix;
-    return { createCanvas: mod.createCanvas as unknown as NodeCanvasModule["createCanvas"] };
+    await import("@napi-rs/canvas");
   } catch {
     throw new CliError(
       `Optional raster engine "@napi-rs/canvas" is not installed (needed for "pdf ${toolLabel}"). Install it with: npm install @napi-rs/canvas — or use ${WEB_BASE}/pdf/${toolLabel}`,
@@ -78,30 +91,25 @@ function parseRedactBoxes(raw?: string): RedactBox[] {
 
 async function withSinglePdfProxy<T>(
   bytes: Uint8Array,
-  canvasMod: NodeCanvasModule,
-  fn: (
-    doc: {
-      numPages: number;
-      getPage(n: number): Promise<{
-        getViewport(opts: { scale: number }): { width: number; height: number };
-        render(opts: { canvasContext: unknown; viewport: unknown; canvas: unknown }): { promise: Promise<void> };
-        cleanup(): void;
-      }>;
-    },
-    createCanvas: NodeCanvasModule["createCanvas"]
-  ) => Promise<T>
+  fn: (doc: PdfProxyLike, factory: PdfCanvasFactory) => Promise<T>
 ): Promise<T> {
   const { pdfjs, cMapUrl, standardFontDataUrl, wasmUrl } = await loadNodePdfJs();
-  const doc = await pdfjs.getDocument({
+  const doc = (await pdfjs.getDocument({
     data: new Uint8Array(bytes),
     cMapUrl,
     cMapPacked: true,
     standardFontDataUrl,
     wasmUrl,
     verbosity: 0,
-  }).promise;
+  }).promise) as unknown as PdfProxyLike;
   try {
-    return await fn(doc as unknown as Parameters<typeof fn>[0], canvasMod.createCanvas);
+    if (!doc.canvasFactory) {
+      throw new CliError(
+        "pdfjs-dist did not expose canvasFactory in this Node environment.",
+        EXIT_MISSING_PACK
+      );
+    }
+    return await fn(doc, doc.canvasFactory);
   } finally {
     await doc.destroy();
   }
@@ -111,33 +119,38 @@ export async function opPdfToJpg(
   bytes: Uint8Array,
   opts: { dpi?: number; format?: "jpg" | "png"; quality?: number; maxPages?: number } = {}
 ): Promise<Array<{ pageNumber: number; bytes: Uint8Array; ext: string; width: number; height: number }>> {
-  const canvasMod = await loadNodeCanvas("pdf-to-jpg");
+  await ensureNodeCanvas("pdf-to-jpg");
   const dpi = Math.max(36, Math.min(300, opts.dpi ?? 150));
   const scale = dpi / 72;
   const maxPages = Math.max(1, Math.min(500, opts.maxPages ?? 50));
   const format = opts.format === "png" ? "png" : "jpg";
   const quality = Math.max(10, Math.min(100, Math.round(opts.quality ?? 88)));
 
-  return withSinglePdfProxy(bytes, canvasMod, async (doc, createCanvas) => {
+  return withSinglePdfProxy(bytes, async (doc, factory) => {
     const count = Math.min(doc.numPages, maxPages);
     const out: Array<{ pageNumber: number; bytes: Uint8Array; ext: string; width: number; height: number }> = [];
     for (let i = 1; i <= count; i += 1) {
       const page = await doc.getPage(i);
+      let canvasAndCtx: { canvas: NodeCanvasLike; context: NodeCanvasContextLike } | null = null;
       try {
         const vp = page.getViewport({ scale });
         const w = Math.max(1, Math.round(vp.width));
         const h = Math.max(1, Math.round(vp.height));
-        const canvas = createCanvas(w, h);
-        const ctx = canvas.getContext("2d");
-        ctx.fillStyle = "#ffffff";
-        ctx.fillRect(0, 0, w, h);
-        await page.render({ canvasContext: ctx, viewport: vp, canvas }).promise;
+        canvasAndCtx = factory.create(w, h);
+        canvasAndCtx.context.fillStyle = "#ffffff";
+        canvasAndCtx.context.fillRect(0, 0, w, h);
+        await page.render({
+          canvasContext: canvasAndCtx.context,
+          viewport: vp,
+          canvas: canvasAndCtx.canvas,
+        }).promise;
         const buf =
           format === "png"
-            ? canvas.toBuffer("image/png")
-            : canvas.toBuffer("image/jpeg", quality);
+            ? canvasAndCtx.canvas.toBuffer("image/png")
+            : canvasAndCtx.canvas.toBuffer("image/jpeg", quality);
         out.push({ pageNumber: i, bytes: new Uint8Array(buf), ext: format, width: w, height: h });
       } finally {
+        if (canvasAndCtx) factory.destroy(canvasAndCtx);
         page.cleanup();
       }
     }
@@ -215,28 +228,32 @@ export async function opPdfRedactRaster(
       EXIT_USAGE
     );
   }
-  const canvasMod = await loadNodeCanvas("redact");
+  await ensureNodeCanvas("redact");
   const dpi = Math.max(72, Math.min(300, opts.dpi ?? 150));
   const scale = dpi / 72;
   const maxPages = Math.max(1, Math.min(200, opts.maxPages ?? 50));
 
-  const rendered = await withSinglePdfProxy(bytes, canvasMod, async (doc, createCanvas) => {
+  const rendered = await withSinglePdfProxy(bytes, async (doc, factory) => {
     const count = Math.min(doc.numPages, maxPages);
     const items: Array<{ png: Uint8Array; ptW: number; ptH: number }> = [];
     for (let i = 1; i <= count; i += 1) {
       const page = await doc.getPage(i);
+      let canvasAndCtx: { canvas: NodeCanvasLike; context: NodeCanvasContextLike } | null = null;
       try {
         const vpPt = page.getViewport({ scale: 1 });
         const vp = page.getViewport({ scale });
         const w = Math.max(1, Math.round(vp.width));
         const h = Math.max(1, Math.round(vp.height));
-        const canvas = createCanvas(w, h);
-        const ctx = canvas.getContext("2d");
-        ctx.fillStyle = "#ffffff";
-        ctx.fillRect(0, 0, w, h);
-        await page.render({ canvasContext: ctx, viewport: vp, canvas }).promise;
+        canvasAndCtx = factory.create(w, h);
+        canvasAndCtx.context.fillStyle = "#ffffff";
+        canvasAndCtx.context.fillRect(0, 0, w, h);
+        await page.render({
+          canvasContext: canvasAndCtx.context,
+          viewport: vp,
+          canvas: canvasAndCtx.canvas,
+        }).promise;
 
-        ctx.fillStyle = "#000000";
+        canvasAndCtx.context.fillStyle = "#000000";
         for (const b of boxes) {
           if (b.page !== undefined && b.page !== i) continue;
           const isFraction =
@@ -245,15 +262,16 @@ export async function opPdfRedactRaster(
           const ry = isFraction ? b.y * h : b.y * scale;
           const rw = isFraction ? b.w * w : b.w * scale;
           const rh = isFraction ? b.h * h : b.h * scale;
-          ctx.fillRect(rx, ry, rw, rh);
+          canvasAndCtx.context.fillRect(rx, ry, rw, rh);
         }
 
         items.push({
-          png: new Uint8Array(canvas.toBuffer("image/png")),
+          png: new Uint8Array(canvasAndCtx.canvas.toBuffer("image/png")),
           ptW: vpPt.width,
           ptH: vpPt.height,
         });
       } finally {
+        if (canvasAndCtx) factory.destroy(canvasAndCtx);
         page.cleanup();
       }
     }

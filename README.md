@@ -55,7 +55,7 @@
 
 - **Private by architecture:** Images, PDFs, Office docs, and exported blobs stay strictly in tab memory (`blob:` URLs). Zero server uploads, zero accounts, zero tracking cookies.
 - **Two full suites, one header:** Editorial showcase landing page at `/`, setup guide at `/get-started`, **`/image` (14 tools)**, and **`/pdf` (32 tools)**.
-- **CLI & universal Agent Skill (`v3.0.0`):** Standalone `clearcut-cli` (24 Tier 1 PDF commands + `image compress-svg`, zero native C++ deps) paired with `skills/clearcut/SKILL.md` (`npx skills add IamGeniusORG/ClearCut -g`) for Claude Code, Codex, Antigravity, and OpenCode.
+- **CLI, MCP server & universal Agent Skill (`v3.1.0`):** Standalone `clearcut-cli` (36 local PDF & Image commands including optional `sharp`/`@napi-rs/canvas` raster engines + `image compress-svg`), sandboxed stdio `clearcut-mcp-server`, and `skills/clearcut/SKILL.md` (`npx skills add IamGeniusORG/ClearCut -g`) for Claude Code, Codex, Antigravity, and OpenCode.
 - **Dark & Light mode with circular reveal:** Hub and editorial pages (`/`, `/get-started`, `/image`, `/pdf`) feature a Sun/Moon toggle with a smooth View Transition circular wipe and persistent `localStorage` preference carried automatically into every tool.
 - **Zero-sleep Vercel architecture:** Static-first Next.js App Router build with lazy Web Workers and self-hosted WASM workers (`/pdf.worker.min.mjs`, `/qpdf.wasm`).
 

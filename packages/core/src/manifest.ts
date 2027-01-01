@@ -42,7 +42,6 @@ export const TOOL_MANIFEST: readonly ManifestTool[] = [
     description: "Shrink JPG, WebP, PNG, SVG, and animated GIF files in bulk with live % saved.",
     webRoute: "/compress",
     cliCommand: "image compress",
-    cliPartialCommand: "image compress-svg",
     defaultSuffix: "_compressed",
     tier: "tier2-raster",
     requiresNetwork: "never",

@@ -510,7 +510,7 @@ export function LandingPageClient() {
                   >
                     <Terminal className="h-4 w-4 text-emerald-400" />
                     <p className="mt-2 text-sm font-semibold text-white">Terminal CLI</p>
-                    <p className="mt-1 text-xs text-zinc-400">24 Tier 1 PDF commands + SVG compress.</p>
+                    <p className="mt-1 text-xs text-zinc-400">36 local PDF &amp; Image commands (+ SVG compress).</p>
                   </Link>
                   <Link
                     href="/get-started#choose-agent"

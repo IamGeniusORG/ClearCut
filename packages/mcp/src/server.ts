@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { execFile } from "node:child_process";
 import { existsSync } from "node:fs";
+import { createRequire } from "node:module";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
@@ -9,14 +10,23 @@ import { serveStdio } from "@modelcontextprotocol/server/stdio";
 import { DirSandbox, parseAllowDirs, SandboxError } from "./sandbox.js";
 
 const execFileAsync = promisify(execFile);
+const require = createRequire(import.meta.url);
 
 const here = dirname(fileURLToPath(import.meta.url));
 const localMonorepoCli = resolve(here, "..", "..", "cli", "dist", "bin.js");
 
 function resolveCliBin(): string {
+  // 1. Prefer Node module resolution for installed/hoisted `clearcut-cli` package
+  try {
+    return require.resolve("clearcut-cli/dist/bin.js");
+  } catch {
+    // Package not resolvable via node_modules (e.g. running inside monorepo before publish)
+  }
+  // 2. Fallback to sibling workspace build when running inside the ClearCut repo
   if (existsSync(localMonorepoCli)) return localMonorepoCli;
-  // Fallback to sibling installed clearcut-cli bin in node_modules
-  return resolve(here, "..", "node_modules", "clearcut-cli", "dist", "bin.js");
+  throw new Error(
+    "Could not locate clearcut-cli/dist/bin.js. Install clearcut-cli (npm i -g clearcut-cli) or run npm run build:cli in the monorepo."
+  );
 }
 
 function argPair(flag: string, value: unknown): string[] {
@@ -26,9 +36,6 @@ function argPair(flag: string, value: unknown): string[] {
 
 async function runCli(args: string[]): Promise<{ ok: boolean; stdout: string; stderr: string; exitCode: number }> {
   const cliBin = resolveCliBin();
-  if (!existsSync(cliBin)) {
-    throw new Error(`Could not locate clearcut-cli binary at ${cliBin}. Run npm run build:cli or install clearcut-cli.`);
-  }
   try {
     const res = await execFileAsync(process.execPath, [cliBin, ...args], {
       maxBuffer: 16 * 1024 * 1024,
