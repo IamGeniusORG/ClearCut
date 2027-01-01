@@ -280,8 +280,9 @@ export function LandingPageClient() {
                   </div>
 
                   <p className="mt-4 text-[11px] text-zinc-500">
-                    <span className="text-zinc-300">v3.0.0 CLI:</span> source lives in{" "}
-                    <code className="font-mono text-zinc-400">packages/cli</code> (npm publish pending release).{" "}
+                    <span className="text-zinc-300">CLI live on npm</span> (
+                    <code className="font-mono text-zinc-300">clearcut-cli@3.0.1</code>) — run with{" "}
+                    <code className="font-mono text-emerald-400">npx clearcut-cli@latest</code> or install globally.{" "}
                     <Link href="/get-started" className="text-emerald-400 underline underline-offset-4 hover:text-emerald-300">
                       Read /get-started →
                     </Link>

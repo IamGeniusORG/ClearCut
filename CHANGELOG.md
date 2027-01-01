@@ -2,7 +2,13 @@
 
 All notable changes to ClearCut are documented in this file. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [3.0.0] — Pending release tag
+## [3.0.1] — `clearcut-cli` npm metadata & landing cleanup
+
+### Fixed & Changed
+- **`clearcut-cli@3.0.1` (`f51a96b`):** Normalized `bin` (`dist/bin.js`) and `repository.url` (`git+https://github.com/IamGeniusORG/ClearCut.git`) for npm publishing.
+- **Minimal landing page, `/pdf` copy & security override (`PR #15`, `98028da`):** Simplified `/`, aligned `/pdf` hero copy with `/image`, added `Home` navigation back to `/`, enforced `"ClearCut"` tab titles, and resolved Dependabot alerts `#16` & `#17` via `image-size@^2.4.0` override (`0` open alerts).
+
+## [3.0.0] — Released (`v3.0.0`)
 
 ### Added — Dual-Audience Foundation, Standalone CLI & Universal Agent Skill
 - **`@clearcut/core` (`packages/core/`):** Zero-dependency runtime-agnostic `TOOL_MANIFEST` covering all **46 tools** (`14` Image + `32` PDF), adapter interfaces (`drivers.ts`), suffix/URL/error helpers (`safety.ts`), and `range-parser.ts`.
